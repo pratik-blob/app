@@ -23,6 +23,8 @@ $csFiles = Get-ChildItem $srcDir -Filter "*.cs" | ForEach-Object { $_.FullName }
     /resource:"$dashHtml,WorklogDesktop.dashboard.html" `
     /resource:"$srcDir\anime-kaito.jpg,WorklogDesktop.anime-kaito.jpg" `
     /resource:"$srcDir\anime-hana.jpg,WorklogDesktop.anime-hana.jpg" `
+    /resource:"$srcDir\anime-raijin.jpg,WorklogDesktop.anime-raijin.jpg" `
+    /resource:"$srcDir\anime-homura.jpg,WorklogDesktop.anime-homura.jpg" `
     /reference:System.dll `
     /reference:System.Core.dll `
     /reference:System.Drawing.dll `
