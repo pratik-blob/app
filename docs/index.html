@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Worklog Desktop — Free Lightweight Windows Activity &amp; Streak Tracker</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #f0f6fc;
+      --muted: #8b949e;
+      --green: #39d353;
+      --btn: #238636;
+      --btn-hover: #2ea043;
+      --blue: #58a6ff;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 20% 0%, #13251a 0%, var(--bg) 45%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 36px 24px 64px; }
+    .nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 44px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .dot { width: 14px; height: 14px; border-radius: 3px; background: var(--green); }
+    .nav a { color: var(--muted); text-decoration: none; font-size: 14px; }
+    .nav a:hover { color: var(--text); }
+    .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; border: 1px solid #2ea04355; background: #23863622; color: var(--green); font-size: 12px; font-weight: 600; margin-bottom: 14px; }
+    h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.15; margin: 0 0 14px; }
+    .lead { color: var(--muted); font-size: 17px; max-width: 680px; margin: 0 0 28px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 9px;
+      font-size: 14px; font-weight: 600; text-decoration: none; border: 1px solid var(--border);
+      color: var(--text); background: var(--surface);
+    }
+    .btn.primary { background: var(--btn); border-color: var(--btn-hover); color: #fff; }
+    .btn.primary:hover { background: var(--btn-hover); }
+    .btn:hover { border-color: var(--muted); }
+    .cmd-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+    .cmd-box code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; color: var(--green); }
+    .copy-btn { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 32px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+    .card h3 { margin: 0 0 6px; font-size: 15px; }
+    .card p { margin: 0; font-size: 13px; color: var(--muted); }
+    .heat-preview { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 12px; }
+    .sq { width: 12px; height: 12px; border-radius: 2px; }
+    .note { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; font-size: 13px; color: var(--muted); }
+    .note strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="nav">
+      <div class="brand"><span class="dot"></span><span>Worklog Desktop</span></div>
+      <div style="display:flex;gap:18px;">
+        <a href="https://github.com/pratik-blob/app">Source Code</a>
+        <a href="https://github.com/pratik-blob/app/releases">All Releases</a>
+      </div>
+    </div>
+
+    <span class="pill">100% Free &amp; Open Source · Windows 10 / 11 · ~111 KB Core</span>
+    <h1>Track every app, tab, streak &amp; extra hour — automatically.</h1>
+    <p class="lead">
+      An ultra-lightweight native Windows desktop app that logs your boot-to-shutdown timeline, app opens, browser tab titles,
+      mouse clicks, keystroke counts, and daily streaks with a GitHub-style contribution heatmap. Zero cloud servers. Zero subscriptions.
+    </p>
+
+    <div class="cta-row">
+      <a class="btn primary" href="https://github.com/pratik-blob/app/releases/latest/download/WorklogDesktop-Setup.exe">Download Windows Installer (.exe)</a>
+      <a class="btn" href="https://github.com/pratik-blob/app/releases/latest/download/WorklogDesktop-win-x64.zip">Download Portable (.zip)</a>
+      <a class="btn" href="https://github.com/pratik-blob/app/releases/latest/download/WorklogDesktop.exe">Standalone (.exe)</a>
+    </div>
+
+    <div class="cmd-box">
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:2px;">Or install in 1 line via Windows PowerShell (no admin needed):</div>
+        <code id="psCmd">irm https://pratik-blob.github.io/app/install.ps1 | iex</code>
+      </div>
+      <button class="copy-btn" onclick="copyCmd(this)">Copy Command</button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>52-Week Contribution Heatmap</h3>
+        <p>GitHub-style color intensity grid + monthly streak calendar &amp; daily goal flames.</p>
+        <div class="heat-preview">
+          <span class="sq" style="background:#161b22;border:1px solid #30363d;"></span>
+          <span class="sq" style="background:#0e4429"></span>
+          <span class="sq" style="background:#006d32"></span>
+          <span class="sq" style="background:#26a641"></span>
+          <span class="sq" style="background:#39d353"></span>
+          <span class="sq" style="background:#26a641"></span>
+          <span class="sq" style="background:#39d353"></span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Extra / Overtime Graphs</h3>
+        <p>Stacked bar charts separating regular goal hours from amber extra/overtime hours.</p>
+      </div>
+      <div class="card">
+        <h3>Boot-to-Shutdown Timeline</h3>
+        <p>Captures OS boot, session lock/unlock, sleep/wake, idle/breaks, and shutdown events.</p>
+      </div>
+      <div class="card">
+        <h3>100% Local &amp; Private</h3>
+        <p>Counts clicks &amp; keystrokes only (never typed text). Optional Obsidian vault &amp; CSV export.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>Windows SmartScreen note:</strong> Because this open-source build is free and unsigned, Windows may show <em>"Windows protected your PC"</em> on first run — click <strong>More info → Run anyway</strong>, or inspect and compile the full C# source yourself with <code>build.ps1</code>.
+    </div>
+  </div>
+
+  <script>
+    function copyCmd(btn) {
+      navigator.clipboard.writeText(document.getElementById("psCmd").textContent);
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = "Copy Command"; }, 1800);
+    }
+  </script>
+</body>
+</html>

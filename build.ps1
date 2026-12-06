@@ -34,7 +34,7 @@ if ($LASTEXITCODE -ne 0) {
 $exeSizeKb = [Math]::Round((Get-Item $outExe).Length / 1024, 1)
 Write-Host "Built $outExe ($exeSizeKb KB)"
 
-# Package portable release ZIP for free distribution
+# 1. Package portable release ZIP
 $stageDir = Join-Path $distDir "WorklogDesktop-portable"
 if (Test-Path $stageDir) { Remove-Item $stageDir -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
@@ -52,3 +52,68 @@ Remove-Item $stageDir -Recurse -Force
 
 $zipSizeKb = [Math]::Round((Get-Item $zipPath).Length / 1024, 1)
 Write-Host "Packaged $zipPath ($zipSizeKb KB)"
+
+# 2. Build Setup Installer EXE (Inno Setup if available, otherwise Windows built-in IExpress)
+$setupExe = Join-Path $distDir "WorklogDesktop-Setup.exe"
+if (Test-Path $setupExe) { Remove-Item $setupExe -Force }
+
+$isccCandidates = @(
+    "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+    "C:\Program Files\Inno Setup 6\ISCC.exe"
+)
+$iscc = $isccCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+if ($iscc) {
+    $issPath = Join-Path $root "installer\WorklogDesktop.iss"
+    & $iscc $issPath
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    $setupKb = [Math]::Round((Get-Item $setupExe).Length / 1024, 1)
+    Write-Host "Built Inno Setup installer: $setupExe ($setupKb KB)"
+} elseif (Get-Command iexpress.exe -ErrorAction SilentlyContinue) {
+    $iexStage = Join-Path $distDir "iex-stage"
+    if (Test-Path $iexStage) { Remove-Item $iexStage -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path $iexStage | Out-Null
+    Copy-Item $outExe (Join-Path $iexStage "WorklogDesktop.exe")
+    Copy-Item (Join-Path $root "Install.bat") (Join-Path $iexStage "Install.bat")
+
+    $sedPath = Join-Path $iexStage "setup.sed"
+    $sed = @"
+[Version]
+Class=IEXPRESS
+SEDVersion=3
+[Options]
+PackagePurpose=InstallApp
+ShowInstallProgramWindow=0
+HideExtractAnimation=1
+UseLongFileName=1
+InsideCompressed=0
+CAB_FixedSize=0
+CAB_ResvCodeSigning=0
+RebootMode=N
+InstallPrompt=Install Worklog Desktop on this Windows PC?
+DisplayLicense=
+FinishMessage=Worklog Desktop has been installed!
+TargetName=$setupExe
+FriendlyName=Worklog Desktop Setup
+AppLaunched=cmd /c Install.bat
+PostInstallCmd=<None>
+AdminQuietInstCmd=
+UserQuietInstCmd=
+SourceFiles=SourceFiles
+[Strings]
+FILE0=WorklogDesktop.exe
+FILE1=Install.bat
+[SourceFiles]
+SourceFiles0=$iexStage
+[SourceFiles0]
+%FILE0%=
+%FILE1%=
+"@
+    Set-Content -Path $sedPath -Value $sed -Encoding ASCII
+    Start-Process -FilePath "iexpress.exe" -ArgumentList "/N", $sedPath -Wait -NoNewWindow
+    Remove-Item $iexStage -Recurse -Force
+    if (Test-Path $setupExe) {
+        $setupKb = [Math]::Round((Get-Item $setupExe).Length / 1024, 1)
+        Write-Host "Built IExpress installer: $setupExe ($setupKb KB)"
+    }
+}

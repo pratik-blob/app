@@ -1,31 +1,35 @@
-# Free Deployment Guide — Worklog Desktop
+# Free Deployment & Windows Distribution Setup
 
-Because **Worklog Desktop** compiles to a single standalone `.exe` (~100 KB) using Windows' built-in .NET Framework 4.x, you can distribute it **100% free** with zero server costs.
+This repository (`https://github.com/pratik-blob/app`) is configured for **100% free hosting & Windows distribution** using **GitHub Releases** + **GitHub Pages**.
 
-## Option 1: GitHub Releases (Free & Automated)
+## What Gets Built Automatically (Free)
 
-1. Push this repository to **GitHub** (`https://github.com/pratik-blob/app`).
-2. Create and push a version tag:
-   ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
-   ```
-3. GitHub Actions (`windows-latest` runner, free for public repos) will automatically compile `WorklogDesktop.exe`, bundle `WorklogDesktop-win-x64.zip`, and publish a public **GitHub Release** download page!
+1. **GitHub Releases (`.github/workflows/release.yml`):**
+   - Triggers whenever you push a version tag (`v1.0.0`, `v1.0.1`, etc.) or run it manually in the **Actions** tab.
+   - Compiles & publishes three downloadable Windows artifacts:
+     - `WorklogDesktop-Setup.exe` — Full Inno Setup Windows Installer (installs to `%LOCALAPPDATA%\WorklogDesktop`, creates Desktop/Start Menu/Startup shortcuts, registers clean Windows Apps & Features uninstaller, no admin required).
+     - `WorklogDesktop-win-x64.zip` — Portable ZIP with `WorklogDesktop.exe` + `Install.bat` + `Uninstall.bat`.
+     - `WorklogDesktop.exe` — Single standalone executable (~111 KB).
 
-## Option 2: Direct Manual Upload (Zero Setup)
+2. **GitHub Pages Download Website (`.github/workflows/pages.yml`):**
+   - Serves `docs/index.html` and `docs/install.ps1` at **`https://pratik-blob.github.io/app/`**.
+   - Includes a **1-line PowerShell installer**:
+     ```powershell
+     irm https://pratik-blob.github.io/app/install.ps1 | iex
+     ```
 
-1. Run `build.ps1` locally.
-2. Upload **`dist/WorklogDesktop-win-x64.zip`** (or **`build/WorklogDesktop.exe`**) to:
-   - **GitHub Releases** (create release → drag & drop `WorklogDesktop-win-x64.zip`)
-   - **SourceForge / Itch.io / Google Drive**
-3. Users simply download, unzip, and run **`Install.bat`** (or double-click **`WorklogDesktop.exe`** directly—no Node.js, Python, or admin rights needed!).
+## One-Time GitHub Settings Check (2 Clicks)
 
-## Option 3: Free Landing Page Website (GitHub Pages / Cloudflare Pages)
+1. Open **`https://github.com/pratik-blob/app/settings/pages`**.
+2. Under **Build and deployment → Source**, choose **GitHub Actions**.
+   - Once enabled, `https://pratik-blob.github.io/app/` goes live automatically!
 
-If you want a public website where users click **"Download for Windows (Free)"**:
-1. Host a static download page on **GitHub Pages**, **Cloudflare Pages**, or **Netlify** (all free).
-2. Point the Download button directly to your latest GitHub Release URL:
-   `https://github.com/<your-username>/<your-repo>/releases/latest/download/WorklogDesktop-win-x64.zip`
+## Releasing a New Version
 
-## Note on Windows SmartScreen
-Unsigned `.exe` files downloaded from the internet trigger Windows SmartScreen ("More info → Run anyway") until enough users run them or you add a code-signing certificate. Distributing via open-source GitHub Releases with source code visible builds user trust immediately.
+```powershell
+git add .
+git commit -m "Release v1.0.1"
+git push origin main
+git tag v1.0.1
+git push origin v1.0.1
+```
