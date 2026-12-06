@@ -233,10 +233,19 @@ namespace WorklogDesktop
                 SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
                 return;
             }
-            if (method == "POST" && path == "/api/obsidian")
+            if (method == "POST" && path == "/api/update/check")
             {
-                int count = _engine.SyncObsidianNow();
-                SendResponse(stream, "200 OK", "application/json; charset=utf-8", string.Format("{{\"exportedDays\":{0}}}", count));
+                SendResponse(stream, "200 OK", "application/json; charset=utf-8", _engine.CheckUpdatesJson());
+                return;
+            }
+            if (method == "POST" && path == "/api/update/install")
+            {
+                string err;
+                bool ok = _engine.StartUpdateInstall(out err);
+                string resp = ok
+                    ? "{\"ok\":true,\"status\":\"installing\"}"
+                    : _json.Serialize(new Dictionary<string, object> { { "ok", false }, { "error", err } });
+                SendResponse(stream, "200 OK", "application/json; charset=utf-8", resp);
                 return;
             }
             if (method == "GET" && path == "/api/export.csv")
