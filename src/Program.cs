@@ -14,17 +14,20 @@ namespace WorklogDesktop
         {
             bool runOnce = false;
             bool minimized = false;
+            bool noMutex = false;
             string customDataDir = null;
+            int customPort = 0;
 
             for (int i = 0; i < args.Length; i++)
             {
                 string a = args[i];
                 if (string.Equals(a, "--once", StringComparison.OrdinalIgnoreCase)) runOnce = true;
                 else if (string.Equals(a, "--minimized", StringComparison.OrdinalIgnoreCase)) minimized = true;
+                else if (string.Equals(a, "--no-mutex", StringComparison.OrdinalIgnoreCase)) noMutex = true;
                 else if (string.Equals(a, "--data-dir", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
-                {
                     customDataDir = args[++i];
-                }
+                else if (string.Equals(a, "--port", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                    int.TryParse(args[++i], out customPort);
             }
 
             string dataDir = !string.IsNullOrEmpty(customDataDir)
@@ -34,6 +37,7 @@ namespace WorklogDesktop
 
             StorageService storage = new StorageService(dataDir, configPath);
             AppConfig cfg = storage.LoadConfig();
+            if (customPort > 0) cfg.preferredPort = customPort;
 
             if (runOnce)
             {
@@ -48,7 +52,8 @@ namespace WorklogDesktop
             }
 
             bool createdNew;
-            using (Mutex mutex = new Mutex(true, @"Local\WorklogDesktop_SingleInstance", out createdNew))
+            string mutexName = noMutex ? (@"Local\WorklogDesktop_Test_" + Guid.NewGuid().ToString("N")) : @"Local\WorklogDesktop_SingleInstance";
+            using (Mutex mutex = new Mutex(true, mutexName, out createdNew))
             {
                 if (!createdNew)
                 {
