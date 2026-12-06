@@ -113,6 +113,59 @@
     .mascot-eyes { animation: animeBlink 4.2s ease-in-out infinite; transform-origin: 32px 30px; }
     .sparkle { animation: sparkleTwinkle 2.1s ease-in-out infinite; transform-origin: center; }
 
+    /* 3D Chibi Figurine Showcase & Floating Buddy */
+    .chibi-shelf {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .chibi-frame {
+      position: relative; width: 82px; height: 82px; border-radius: 20px; padding: 3px;
+      background: linear-gradient(135deg, var(--accent), #f472b6, var(--gold));
+      box-shadow: 0 8px 26px var(--ambient);
+      cursor: pointer; flex: 0 0 auto;
+      animation: animeFloat 3.6s ease-in-out infinite;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .chibi-frame:nth-child(2) { animation-delay: 0.7s; }
+    .chibi-frame:hover { transform: scale(1.08) translateY(-4px); }
+    .chibi-frame.pop { animation: chibiPop 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes chibiPop { 0% { transform: scale(1); } 45% { transform: scale(1.16) rotate(-4deg); } 100% { transform: scale(1); } }
+    .chibi-img {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 17px; display: block;
+      background: #0d0a1a;
+    }
+    .chibi-tag {
+      position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%);
+      background: rgba(13, 10, 26, 0.92); color: #f4f4f5;
+      border: 1px solid var(--border-glow); border-radius: 999px;
+      padding: 1px 7px; font-size: 9.5px; font-weight: 700; white-space: nowrap;
+    }
+    .chibi-picker { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+    .chibi-pill {
+      background: rgba(255,255,255,0.05); color: var(--muted);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 3px 9px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    }
+    .chibi-pill:hover { color: var(--text); border-color: var(--border-glow); }
+    .chibi-pill.active { background: var(--accent); color: #fff; border-color: transparent; }
+    .chibi-dock {
+      position: fixed; right: 20px; bottom: 18px; z-index: 60;
+      display: flex; align-items: flex-end; gap: 10px;
+    }
+    .chibi-bubble {
+      background: var(--surface-solid); color: var(--text);
+      border: 1px solid var(--border-glow); border-radius: 14px 14px 4px 14px;
+      padding: 7px 12px; font-size: 11.5px; font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45); max-width: 210px;
+      animation: rise 0.25s ease;
+    }
+    .chibi-dock-btn {
+      width: 62px; height: 62px; border-radius: 999px; padding: 3px; border: none;
+      background: linear-gradient(135deg, var(--accent), #f472b6);
+      box-shadow: 0 8px 28px var(--ambient); cursor: pointer;
+      animation: animeFloat 3.4s ease-in-out infinite;
+    }
+    .chibi-dock-btn img { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; display: block; }
+
     .topbar {
       position: sticky; top: 0; z-index: 40;
       backdrop-filter: blur(18px);
@@ -329,6 +382,7 @@
     <div class="brand">
       <span class="p-logo">P<span class="p-dot"></span></span>
       <span>Worklog</span>
+      <span id="verPill" class="badge mono" style="border:1px solid var(--border-glow);color:var(--accent);background:rgba(168,85,247,0.12);">v1.5.0</span>
       <span id="liveBadge" class="badge badge-ok"><span class="pulse-dot"></span><span id="liveTxt">Live</span></span>
     </div>
     <div class="nav-rail">
@@ -354,6 +408,12 @@
           <div>
             <div class="anime-speech" id="animeMoodTitle">Ready to sail! Tracking smoothly ✨</div>
             <div class="anime-sub" id="animeMoodSub">All apps, tabs, meetings &amp; streaks synced locally.</div>
+            <div class="chibi-picker" id="chibiPicker">
+              <button class="chibi-pill" data-chibi="squad">Squad</button>
+              <button class="chibi-pill" data-chibi="kaito">Kaito</button>
+              <button class="chibi-pill" data-chibi="hana">Hana</button>
+              <button class="chibi-pill" data-chibi="luffy">Straw Hat</button>
+            </div>
           </div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -572,6 +632,12 @@
   </div>
 
   <div id="tooltip" class="tooltip"></div>
+  <div id="chibiDock" class="chibi-dock">
+    <div id="chibiBubble" class="chibi-bubble">(＾▽＾) Chibi Squad ready! Click me!</div>
+    <button class="chibi-dock-btn" id="chibiDockBtn" title="Click for anime cheer!">
+      <img id="chibiDockImg" src="/assets/anime-kaito.jpg" alt="Anime Companion" />
+    </button>
+  </div>
 
   <script>
     const PALETTE = ["#a855f7", "#22d3ee", "#34d399", "#fbbf24", "#fb7185", "#818cf8", "#2dd4bf", "#f97316"];
@@ -581,6 +647,15 @@
 
     let DATA = null, dayMap = new Map(), allDates = [], allMonths = [];
     let activeTab = "home", selectedDay = "", selectedMonth = "", appFilter = "", mtView = "week", settingsLoaded = false, editNoteId = "";
+    let activeChibi = localStorage.getItem("wl_companion") || "squad";
+    let cheerIdx = 0;
+    const CHEERS = [
+      "(＾▽＾) Let's crush today's streak!",
+      "(★‿★) Gear 5 focus activated!",
+      "(≧◡≦) Water & posture check!",
+      "( •̀ ω •́ )✧ Keep building, hero!",
+      "✨ Every minute builds mastery!"
+    ];
 
     const tipEl = document.getElementById("tooltip");
     document.addEventListener("mousemove", evt => {
@@ -640,6 +715,41 @@
       const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
       return res.json();
     }
+
+    function renderAnimeCompanions(mood) {
+      const box = document.getElementById("animeMascot");
+      const picker = document.getElementById("chibiPicker");
+      if (picker) picker.querySelectorAll(".chibi-pill").forEach(b => b.classList.toggle("active", b.dataset.chibi === activeChibi));
+
+      const card = (src, label) =>
+        '<div class="chibi-frame" onclick="triggerChibiCheer(this)" title="Click for cheer!">' +
+          '<img class="chibi-img" src="' + src + '" alt="' + esc(label) + '" />' +
+          '<span class="chibi-tag">' + esc(label) + '</span>' +
+        '</div>';
+
+      if (activeChibi === "kaito") {
+        box.innerHTML = '<div class="chibi-shelf">' + card("/assets/anime-kaito.jpg", mood === "goal" ? "★‿★ Kaito" : "＾▽＾ Kaito") + '</div>';
+      } else if (activeChibi === "hana") {
+        box.innerHTML = '<div class="chibi-shelf">' + card("/assets/anime-hana.jpg", mood === "goal" ? "★‿★ Hana" : "＾▽＾ Hana") + '</div>';
+      } else if (activeChibi === "luffy") {
+        box.innerHTML = buildAnimeMascotSvg(mood);
+      } else {
+        box.innerHTML = '<div class="chibi-shelf">' +
+          card("/assets/anime-kaito.jpg", "Kaito ⚔️") +
+          card("/assets/anime-hana.jpg", "Hana 🌸") +
+        '</div>';
+      }
+
+      const dockImg = document.getElementById("chibiDockImg");
+      if (dockImg) dockImg.src = activeChibi === "hana" ? "/assets/anime-hana.jpg" : "/assets/anime-kaito.jpg";
+    }
+
+    window.triggerChibiCheer = function (el) {
+      cheerIdx = (cheerIdx + 1) % CHEERS.length;
+      const bubble = document.getElementById("chibiBubble");
+      if (bubble) bubble.textContent = CHEERS[cheerIdx];
+      if (el) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+    };
 
     function buildAnimeMascotSvg(mood) {
       // Cute animated chibi anime character with straw-hat / purple vibe & blinking smiley face
@@ -820,10 +930,10 @@
       const allExtra = DATA.days.reduce((a, d) => a + (d.extraSeconds || 0), 0);
 
       const mood = DATA.paused ? "sleep" : (todaySec >= goalSec ? "goal" : "happy");
-      document.getElementById("animeMascot").innerHTML = buildAnimeMascotSvg(mood);
+      renderAnimeCompanions(mood);
       document.getElementById("animeMoodTitle").textContent = DATA.paused
-        ? "Taking a quick breather (Paused) zZ"
-        : (todaySec >= goalSec ? "Goal crushed! Pirate King energy! ★‿★" : "Tracking live — keep the streak rolling! (＾▽＾)");
+        ? "Taking a quick breather (Paused) (￣ρ￣)..zzZZ"
+        : (todaySec >= goalSec ? "Goal crushed! Pirate King energy! (★‿★)" : "Tracking live — keep the streak rolling! (＾▽＾)");
       document.getElementById("animeMoodSub").textContent = "Today: " + fmtDur(todaySec) + " · Top app: " + (today ? today.topApp : "-") + " · " + (DATA.notesList ? DATA.notesList.length : 0) + " saved notes";
 
       const alerts = DATA.unreadAlerts || [];
@@ -1009,7 +1119,7 @@
         stEl.style.color = "var(--gold)";
         instBtn.style.display = "inline-block";
       } else if (upd.checkedAt) {
-        stEl.textContent = "Up to date (v" + (DATA.appVersion || "1.4.0") + ") · Checked " + upd.checkedAt;
+        stEl.textContent = "Up to date (v" + (DATA.appVersion || "1.5.0") + ") · Checked " + upd.checkedAt;
         stEl.style.color = "var(--muted)";
         instBtn.style.display = "none";
       }
@@ -1070,6 +1180,7 @@
 
         const badge = document.getElementById("liveBadge");
         badge.className = "badge " + (DATA.paused ? "badge-warn" : "badge-ok");
+        if (DATA.appVersion && document.getElementById("verPill")) document.getElementById("verPill").textContent = "v" + DATA.appVersion;
         document.getElementById("liveTxt").textContent = (DATA.paused ? "Paused · " : "Live · ") + DATA.generatedAt.slice(11);
         document.getElementById("pauseBtn").textContent = DATA.paused ? "Resume" : "Pause";
         const topUpd = document.getElementById("topUpdateBtn");
@@ -1168,6 +1279,13 @@
       populateSettingsForm();
     });
     document.getElementById("instUpdBtn").addEventListener("click", runUpdateInstall);
+    document.querySelectorAll(".chibi-pill").forEach(b => b.addEventListener("click", () => {
+      activeChibi = b.dataset.chibi || "squad";
+      localStorage.setItem("wl_companion", activeChibi);
+      renderActiveTab();
+      window.triggerChibiCheer(null);
+    }));
+    document.getElementById("chibiDockBtn").addEventListener("click", () => window.triggerChibiCheer(document.getElementById("chibiDockBtn")));
 
     fetchLiveData();
     setInterval(fetchLiveData, 4000);

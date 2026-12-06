@@ -147,6 +147,16 @@ namespace WorklogDesktop
                 SendResponse(stream, "200 OK", "text/html; charset=utf-8", DashboardAsset.GetHtml());
                 return;
             }
+            if (method == "GET" && path == "/assets/anime-kaito.jpg")
+            {
+                SendBytesResponse(stream, "200 OK", "image/jpeg", DashboardAsset.GetBinaryResource("WorklogDesktop.anime-kaito.jpg"));
+                return;
+            }
+            if (method == "GET" && path == "/assets/anime-hana.jpg")
+            {
+                SendBytesResponse(stream, "200 OK", "image/jpeg", DashboardAsset.GetBinaryResource("WorklogDesktop.anime-hana.jpg"));
+                return;
+            }
             if (method == "GET" && path == "/api/data")
             {
                 SendResponse(stream, "200 OK", "application/json; charset=utf-8", _engine.GetDashboardPayloadJson());
@@ -242,6 +252,19 @@ namespace WorklogDesktop
         {
             byte[] bytes = Encoding.UTF8.GetBytes(content ?? "");
             string hdr = "HTTP/1.1 " + status + "\r\nContent-Type: " + contentType + "\r\nCache-Control: no-store\r\nContent-Length: " + bytes.Length + "\r\nConnection: close\r\n\r\n";
+            byte[] hdrBytes = Encoding.ASCII.GetBytes(hdr);
+            stream.Write(hdrBytes, 0, hdrBytes.Length);
+            stream.Write(bytes, 0, bytes.Length);
+        }
+
+        private static void SendBytesResponse(NetworkStream stream, string status, string contentType, byte[] bytes)
+        {
+            if (bytes == null)
+            {
+                SendResponse(stream, "404 Not Found", "text/plain; charset=utf-8", "Asset not found");
+                return;
+            }
+            string hdr = "HTTP/1.1 " + status + "\r\nContent-Type: " + contentType + "\r\nCache-Control: public, max-age=3600\r\nContent-Length: " + bytes.Length + "\r\nConnection: close\r\n\r\n";
             byte[] hdrBytes = Encoding.ASCII.GetBytes(hdr);
             stream.Write(hdrBytes, 0, hdrBytes.Length);
             stream.Write(bytes, 0, bytes.Length);
