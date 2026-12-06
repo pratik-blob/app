@@ -1,0 +1,10 @@
+build/
+dist/
+data/
+*.exe
+*.zip
+*.log
+*.tmp
+.vs/
+Thumbs.db
+Desktop.ini
