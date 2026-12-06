@@ -93,7 +93,35 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, sans-serif;
       line-height: 1.42;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -25%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 22% 24%, rgba(168, 85, 247, 0.22), transparent 42%),
+        radial-gradient(circle at 78% 18%, rgba(236, 72, 153, 0.14), transparent 38%),
+        radial-gradient(circle at 60% 82%, rgba(56, 189, 248, 0.12), transparent 42%);
+      animation: auroraDrift 16s ease-in-out infinite alternate;
+    }
+    body.light::before { opacity: 0.45; }
+    @keyframes auroraDrift {
+      0% { transform: translate3d(0px, 0px, 0) scale(1); }
+      50% { transform: translate3d(28px, -18px, 0) scale(1.06); }
+      100% { transform: translate3d(-24px, 22px, 0) scale(1.03); }
+    }
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .container { position: relative; z-index: 1; }
     .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: 0.06em; }
 
     /* Anime Mascot Animations */
@@ -113,40 +141,79 @@
     .mascot-eyes { animation: animeBlink 4.2s ease-in-out infinite; transform-origin: 32px 30px; }
     .sparkle { animation: sparkleTwinkle 2.1s ease-in-out infinite; transform-origin: center; }
 
-    /* 3D Chibi Figurine Showcase & Floating Buddy */
-    .chibi-shelf {
-      display: flex; align-items: center; gap: 10px;
+    /* 4-Box Upper Standing Chibi Collector Showcase */
+    .figure-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
     }
-    .chibi-frame {
-      position: relative; width: 82px; height: 82px; border-radius: 20px; padding: 3px;
-      background: linear-gradient(135deg, var(--accent), #f472b6, var(--gold));
-      box-shadow: 0 8px 26px var(--ambient);
-      cursor: pointer; flex: 0 0 auto;
-      animation: animeFloat 3.6s ease-in-out infinite;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    @media (max-width: 900px) { .figure-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .figure-grid-4 { grid-template-columns: 1fr; } }
+
+    .figure-box {
+      position: relative;
+      background: linear-gradient(180deg, rgba(22, 17, 42, 0.88) 0%, rgba(11, 9, 22, 0.96) 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 12px 12px 14px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 10px 30px rgba(0,0,0,0.3);
     }
-    .chibi-frame:nth-child(2) { animation-delay: 0.7s; }
-    .chibi-frame:hover { transform: scale(1.08) translateY(-4px); }
-    .chibi-frame.pop { animation: chibiPop 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
-    @keyframes chibiPop { 0% { transform: scale(1); } 45% { transform: scale(1.16) rotate(-4deg); } 100% { transform: scale(1); } }
-    .chibi-img {
-      width: 100%; height: 100%; object-fit: cover; border-radius: 17px; display: block;
-      background: #0d0a1a;
+    body.light .figure-box { background: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(243,240,255,0.96) 100%); }
+    .figure-box::before, .figure-box::after {
+      content: ""; position: absolute; width: 12px; height: 12px; pointer-events: none;
+      border-color: var(--fig-color, var(--accent)); opacity: 0.65; transition: opacity 0.2s ease;
     }
-    .chibi-tag {
-      position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%);
-      background: rgba(13, 10, 26, 0.92); color: #f4f4f5;
-      border: 1px solid var(--border-glow); border-radius: 999px;
-      padding: 1px 7px; font-size: 9.5px; font-weight: 700; white-space: nowrap;
+    .figure-box::before { top: 9px; left: 9px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 5px; }
+    .figure-box::after { bottom: 9px; right: 9px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 5px; }
+    .figure-box:hover {
+      transform: translateY(-5px);
+      border-color: var(--fig-color, var(--accent));
+      box-shadow: 0 14px 36px var(--ambient), 0 0 24px rgba(168, 85, 247, 0.25);
     }
-    .chibi-picker { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
-    .chibi-pill {
-      background: rgba(255,255,255,0.05); color: var(--muted);
-      border: 1px solid var(--border); border-radius: 999px;
-      padding: 3px 9px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    .figure-box.selected {
+      border-color: var(--fig-color, var(--accent));
+      box-shadow: 0 0 0 1px var(--fig-color, var(--accent)), 0 14px 38px var(--ambient);
     }
-    .chibi-pill:hover { color: var(--text); border-color: var(--border-glow); }
-    .chibi-pill.active { background: var(--accent); color: #fff; border-color: transparent; }
+    .figure-box.pop .figure-stage img { animation: chibiPop 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .figure-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 205px;
+      border-radius: 15px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 62%, rgba(168, 85, 247, 0.22), #0d0a1a 72%);
+      margin-bottom: 10px;
+    }
+    .figure-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center bottom;
+      display: block;
+      animation: animeFloat 3.8s ease-in-out infinite;
+    }
+    .figure-box:nth-child(2) .figure-stage img { animation-delay: 0.55s; }
+    .figure-box:nth-child(3) .figure-stage img { animation-delay: 1.1s; }
+    .figure-box:nth-child(4) .figure-stage img { animation-delay: 1.65s; }
+    .figure-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .figure-role { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .figure-badge {
+      position: absolute; top: 8px; right: 8px;
+      font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: rgba(13, 10, 26, 0.86); color: #e9d5ff; border: 1px solid rgba(192,132,252,0.4);
+      backdrop-filter: blur(6px);
+    }
+
     .chibi-dock {
       position: fixed; right: 20px; bottom: 18px; z-index: 60;
       display: flex; align-items: flex-end; gap: 10px;
@@ -155,12 +222,12 @@
       background: var(--surface-solid); color: var(--text);
       border: 1px solid var(--border-glow); border-radius: 14px 14px 4px 14px;
       padding: 7px 12px; font-size: 11.5px; font-weight: 600;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.45); max-width: 210px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45); max-width: 220px;
       animation: rise 0.25s ease;
     }
     .chibi-dock-btn {
-      width: 62px; height: 62px; border-radius: 999px; padding: 3px; border: none;
-      background: linear-gradient(135deg, var(--accent), #f472b6);
+      width: 66px; height: 66px; border-radius: 999px; padding: 3px; border: none;
+      background: linear-gradient(135deg, var(--accent), #f472b6, var(--gold));
       box-shadow: 0 8px 28px var(--ambient); cursor: pointer;
       animation: animeFloat 3.4s ease-in-out infinite;
     }
@@ -378,11 +445,12 @@
   </style>
 </head>
 <body>
+  <canvas id="bgCanvas"></canvas>
   <div class="topbar">
     <div class="brand">
       <span class="p-logo">P<span class="p-dot"></span></span>
       <span>Worklog</span>
-      <span id="verPill" class="badge mono" style="border:1px solid var(--border-glow);color:var(--accent);background:rgba(168,85,247,0.12);">v1.5.0</span>
+      <span id="verPill" class="badge mono" style="border:1px solid var(--border-glow);color:var(--accent);background:rgba(168,85,247,0.12);">v1.6.0</span>
       <span id="liveBadge" class="badge badge-ok"><span class="pulse-dot"></span><span id="liveTxt">Live</span></span>
     </div>
     <div class="nav-rail">
@@ -408,19 +476,16 @@
           <div>
             <div class="anime-speech" id="animeMoodTitle">Ready to sail! Tracking smoothly ✨</div>
             <div class="anime-sub" id="animeMoodSub">All apps, tabs, meetings &amp; streaks synced locally.</div>
-            <div class="chibi-picker" id="chibiPicker">
-              <button class="chibi-pill" data-chibi="squad">Squad</button>
-              <button class="chibi-pill" data-chibi="kaito">Kaito</button>
-              <button class="chibi-pill" data-chibi="hana">Hana</button>
-              <button class="chibi-pill" data-chibi="luffy">Straw Hat</button>
-            </div>
           </div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="ctl" id="fxToggleBtn">✨ FX On</button>
           <button class="ctl" onclick="switchTab('notebook')">+ Quick Note</button>
           <button class="ctl primary" onclick="switchTab('meetings')">Meetings</button>
         </div>
       </div>
+
+      <div id="figureGrid" class="figure-grid-4"></div>
 
       <div id="alertBanner" style="display:none;" class="alert-bar"></div>
       <div id="home-kpis" class="kpi-grid"></div>
@@ -647,15 +712,16 @@
 
     let DATA = null, dayMap = new Map(), allDates = [], allMonths = [];
     let activeTab = "home", selectedDay = "", selectedMonth = "", appFilter = "", mtView = "week", settingsLoaded = false, editNoteId = "";
-    let activeChibi = localStorage.getItem("wl_companion") || "squad";
+    let activeChibi = localStorage.getItem("wl_companion") || "kaito";
+    let fxEnabled = localStorage.getItem("wl_fx") !== "off";
     let cheerIdx = 0;
-    const CHEERS = [
-      "(＾▽＾) Let's crush today's streak!",
-      "(★‿★) Gear 5 focus activated!",
-      "(≧◡≦) Water & posture check!",
-      "( •̀ ω •́ )✧ Keep building, hero!",
-      "✨ Every minute builds mastery!"
+    const FIGURES = [
+      { id: "kaito", name: "Kaito", role: "Sword Focus · Deep Work", badge: "⚔️ BLADE", img: "/assets/anime-kaito.jpg", color: "#a855f7", cheer: "(＾▽＾) Kaito on guard — slice through tasks!" },
+      { id: "hana", name: "Hana", role: "Sakura Flow · Zero Stress", badge: "🌸 CALM", img: "/assets/anime-hana.jpg", color: "#ec4899", cheer: "(≧◡≦) Hana cheering for a calm, joyful day!" },
+      { id: "raijin", name: "Raijin", role: "Thunder Speed · Sprint", badge: "⚡ SPARK", img: "/assets/anime-raijin.jpg", color: "#fbbf24", cheer: "(★‿★) Raijin full voltage — lightning fast!" },
+      { id: "homura", name: "Homura", role: "Flame Captain · Streak", badge: "🔥 FLAME", img: "/assets/anime-homura.jpg", color: "#fb7185", cheer: "( •̀ ω •́ )✧ Set your heart ablaze! Keep going!" }
     ];
+    const CHEERS = FIGURES.map(f => f.cheer).concat(["✨ Every focused minute builds mastery!"]);
 
     const tipEl = document.getElementById("tooltip");
     document.addEventListener("mousemove", evt => {
@@ -717,32 +783,36 @@
     }
 
     function renderAnimeCompanions(mood) {
-      const box = document.getElementById("animeMascot");
-      const picker = document.getElementById("chibiPicker");
-      if (picker) picker.querySelectorAll(".chibi-pill").forEach(b => b.classList.toggle("active", b.dataset.chibi === activeChibi));
+      document.getElementById("animeMascot").innerHTML = buildAnimeMascotSvg(mood);
 
-      const card = (src, label) =>
-        '<div class="chibi-frame" onclick="triggerChibiCheer(this)" title="Click for cheer!">' +
-          '<img class="chibi-img" src="' + src + '" alt="' + esc(label) + '" />' +
-          '<span class="chibi-tag">' + esc(label) + '</span>' +
-        '</div>';
-
-      if (activeChibi === "kaito") {
-        box.innerHTML = '<div class="chibi-shelf">' + card("/assets/anime-kaito.jpg", mood === "goal" ? "★‿★ Kaito" : "＾▽＾ Kaito") + '</div>';
-      } else if (activeChibi === "hana") {
-        box.innerHTML = '<div class="chibi-shelf">' + card("/assets/anime-hana.jpg", mood === "goal" ? "★‿★ Hana" : "＾▽＾ Hana") + '</div>';
-      } else if (activeChibi === "luffy") {
-        box.innerHTML = buildAnimeMascotSvg(mood);
-      } else {
-        box.innerHTML = '<div class="chibi-shelf">' +
-          card("/assets/anime-kaito.jpg", "Kaito ⚔️") +
-          card("/assets/anime-hana.jpg", "Hana 🌸") +
-        '</div>';
+      const grid = document.getElementById("figureGrid");
+      if (grid) {
+        grid.innerHTML = FIGURES.map(f =>
+          '<div class="figure-box' + (activeChibi === f.id ? ' selected' : '') + '" style="--fig-color:' + f.color + '" onclick="selectFigure(\'' + f.id + '\', this)">' +
+            '<div class="figure-stage">' +
+              '<img src="' + f.img + '" alt="' + esc(f.name) + '" />' +
+              '<span class="figure-badge">' + esc(f.badge) + '</span>' +
+            '</div>' +
+            '<div class="figure-name">' + esc(f.name) + (activeChibi === f.id ? ' <span style="color:var(--accent);font-size:11px;">★</span>' : '') + '</div>' +
+            '<div class="figure-role">' + esc(f.role) + '</div>' +
+          '</div>'
+        ).join("");
       }
 
+      const activeFig = FIGURES.find(f => f.id === activeChibi) || FIGURES[0];
       const dockImg = document.getElementById("chibiDockImg");
-      if (dockImg) dockImg.src = activeChibi === "hana" ? "/assets/anime-hana.jpg" : "/assets/anime-kaito.jpg";
+      if (dockImg) dockImg.src = activeFig.img;
     }
+
+    window.selectFigure = function (id, el) {
+      activeChibi = id;
+      localStorage.setItem("wl_companion", id);
+      const fig = FIGURES.find(f => f.id === id);
+      const bubble = document.getElementById("chibiBubble");
+      if (bubble && fig) bubble.textContent = fig.cheer;
+      if (el) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+      renderAnimeCompanions(DATA && DATA.paused ? "sleep" : "happy");
+    };
 
     window.triggerChibiCheer = function (el) {
       cheerIdx = (cheerIdx + 1) % CHEERS.length;
@@ -750,6 +820,50 @@
       if (bubble) bubble.textContent = CHEERS[cheerIdx];
       if (el) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
     };
+
+    (function initBgAnimation() {
+      const cvs = document.getElementById("bgCanvas");
+      if (!cvs || !cvs.getContext) return;
+      const ctx = cvs.getContext("2d");
+      let w = 0, h = 0;
+      const resize = () => { w = cvs.width = window.innerWidth; h = cvs.height = window.innerHeight; };
+      resize();
+      window.addEventListener("resize", resize);
+      const COLS = ["rgba(192,132,252,", "rgba(244,114,182,", "rgba(251,191,36,", "rgba(56,189,248,"];
+      const motes = Array.from({ length: 44 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.2 + Math.random() * 2.8,
+        vy: -0.22 - Math.random() * 0.45,
+        vx: (Math.random() - 0.5) * 0.25,
+        a: 0.18 + Math.random() * 0.45,
+        c: COLS[Math.floor(Math.random() * COLS.length)],
+        ph: Math.random() * Math.PI * 2
+      }));
+      function step(t) {
+        ctx.clearRect(0, 0, w, h);
+        if (fxEnabled) {
+          for (let i = 0; i < motes.length; i++) {
+            const p = motes[i];
+            p.y += p.vy;
+            p.x += p.vx + Math.sin(t * 0.001 + p.ph) * 0.18;
+            if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+            if (p.x < -12) p.x = w + 12;
+            if (p.x > w + 12) p.x = -12;
+            const alpha = p.a * (0.65 + 0.35 * Math.sin(t * 0.002 + p.ph));
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.c + alpha.toFixed(2) + ")";
+            ctx.shadowColor = p.c + "0.8)";
+            ctx.shadowBlur = p.r * 4;
+            ctx.fill();
+          }
+          ctx.shadowBlur = 0;
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    })();
 
     function buildAnimeMascotSvg(mood) {
       // Cute animated chibi anime character with straw-hat / purple vibe & blinking smiley face
@@ -1279,12 +1393,16 @@
       populateSettingsForm();
     });
     document.getElementById("instUpdBtn").addEventListener("click", runUpdateInstall);
-    document.querySelectorAll(".chibi-pill").forEach(b => b.addEventListener("click", () => {
-      activeChibi = b.dataset.chibi || "squad";
-      localStorage.setItem("wl_companion", activeChibi);
-      renderActiveTab();
-      window.triggerChibiCheer(null);
-    }));
+    const fxBtn = document.getElementById("fxToggleBtn");
+    if (fxBtn) {
+      const syncFxBtn = () => { fxBtn.textContent = fxEnabled ? "✨ FX On" : "✨ FX Off"; };
+      syncFxBtn();
+      fxBtn.addEventListener("click", () => {
+        fxEnabled = !fxEnabled;
+        localStorage.setItem("wl_fx", fxEnabled ? "on" : "off");
+        syncFxBtn();
+      });
+    }
     document.getElementById("chibiDockBtn").addEventListener("click", () => window.triggerChibiCheer(document.getElementById("chibiDockBtn")));
 
     fetchLiveData();

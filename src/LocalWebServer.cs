@@ -157,6 +157,16 @@ namespace WorklogDesktop
                 SendBytesResponse(stream, "200 OK", "image/jpeg", DashboardAsset.GetBinaryResource("WorklogDesktop.anime-hana.jpg"));
                 return;
             }
+            if (method == "GET" && path == "/assets/anime-raijin.jpg")
+            {
+                SendBytesResponse(stream, "200 OK", "image/jpeg", DashboardAsset.GetBinaryResource("WorklogDesktop.anime-raijin.jpg"));
+                return;
+            }
+            if (method == "GET" && path == "/assets/anime-homura.jpg")
+            {
+                SendBytesResponse(stream, "200 OK", "image/jpeg", DashboardAsset.GetBinaryResource("WorklogDesktop.anime-homura.jpg"));
+                return;
+            }
             if (method == "GET" && path == "/api/data")
             {
                 SendResponse(stream, "200 OK", "application/json; charset=utf-8", _engine.GetDashboardPayloadJson());
