@@ -47,6 +47,15 @@ namespace WorklogDesktop
             };
             _tray.DoubleClick += delegate { OpenDashboardWindow(); };
 
+            _engine.ReminderTriggered += delegate(string title, string body)
+            {
+                try
+                {
+                    if (_tray != null) _tray.ShowBalloonTip(5000, title, body, ToolTipIcon.Info);
+                }
+                catch { }
+            };
+
             _openSignal = new EventWaitHandle(false, EventResetMode.AutoReset, Program.OpenSignalName);
             _signalThread = new Thread(ListenForOpenSignal) { IsBackground = true };
             _signalThread.Start();

@@ -1,5 +1,5 @@
 #define MyAppName "Worklog Desktop"
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.2.0"
 #define MyAppPublisher "pratik-blob"
 #define MyAppURL "https://github.com/pratik-blob/app"
 #define MyAppExeName "WorklogDesktop.exe"

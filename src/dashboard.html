@@ -3,244 +3,253 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Worklog — Activity &amp; Streak Tracker</title>
+  <title>Worklog — Pulse Bento</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%23581c87'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Segoe UI,Arial,sans-serif' font-weight='800' font-size='38'%3EP%3C/text%3E%3Ccircle cx='49' cy='49' r='5' fill='%2334d399'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #09090b;
-      --surface: rgba(18, 18, 23, 0.88);
-      --surface-solid: #121217;
-      --surface-2: rgba(39, 39, 42, 0.55);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-hover: rgba(167, 139, 250, 0.4);
+      --bg: #07070b;
+      --surface: rgba(16, 16, 22, 0.86);
+      --surface-solid: #111117;
+      --surface-2: rgba(39, 39, 48, 0.48);
+      --border: rgba(255, 255, 255, 0.085);
+      --border-glow: rgba(168, 85, 247, 0.45);
       --text: #fafafa;
-      --muted: #a1a1aa;
+      --muted: #9ca3af;
       --accent: #a855f7;
       --accent-2: #7c3aed;
-      --accent-soft: rgba(168, 85, 247, 0.14);
-      --extra: #f59e0b;
+      --gold: #fbbf24;
       --ok: #34d399;
-      --danger: #f87171;
-      --l0: #18181b;
+      --danger: #fb7185;
+      --l0: #16161d;
       --l1: #3b1d6e;
       --l2: #5b21b6;
       --l3: #7c3aed;
       --l4: #a855f7;
+      --ambient: rgba(139, 92, 246, 0.22);
+    }
+    body.theme-nothing {
+      --bg: #050505;
+      --surface: rgba(15, 15, 15, 0.92);
+      --surface-solid: #0f0f0f;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-glow: rgba(255, 46, 46, 0.55);
+      --accent: #ff2e2e;
+      --accent-2: #b91c1c;
+      --gold: #facc15;
+      --l0: #141414;
+      --l1: #3f1515;
+      --l2: #7f1d1d;
+      --l3: #dc2626;
+      --l4: #ff3b3b;
+      --ambient: rgba(255, 46, 46, 0.14);
+    }
+    body.theme-ocean {
+      --bg: #040914;
+      --surface: rgba(10, 20, 38, 0.88);
+      --surface-solid: #0a1426;
+      --border-glow: rgba(34, 211, 238, 0.45);
+      --accent: #22d3ee;
+      --accent-2: #0284c7;
+      --l0: #0f1b2e;
+      --l1: #0c4a6e;
+      --l2: #0369a1;
+      --l3: #0284c7;
+      --l4: #22d3ee;
+      --ambient: rgba(34, 211, 238, 0.16);
+    }
+    body.theme-green {
+      --border-glow: rgba(52, 211, 153, 0.45);
+      --accent: #34d399;
+      --accent-2: #059669;
+      --l1: #0e4429;
+      --l2: #006d32;
+      --l3: #26a641;
+      --l4: #39d353;
+      --ambient: rgba(52, 211, 153, 0.15);
     }
     body.light {
-      --bg: #fafafa;
+      --bg: #f5f5f7;
       --surface: rgba(255, 255, 255, 0.92);
       --surface-solid: #ffffff;
       --surface-2: #f4f4f5;
       --border: #e4e4e7;
-      --border-hover: rgba(124, 58, 237, 0.45);
       --text: #09090b;
       --muted: #71717a;
-      --l0: #f4f4f5;
-      --l1: #ddd6fe;
-      --l2: #c4b5fd;
-      --l3: #8b5cf6;
-      --l4: #6d28d9;
+      --l0: #ececf0;
+      --ambient: rgba(139, 92, 246, 0.08);
     }
-    body.theme-green { --l1: #0e4429; --l2: #006d32; --l3: #26a641; --l4: #39d353; --accent: #39d353; --accent-2: #26a641; }
-    body.theme-ocean { --l1: #0c4a6e; --l2: #0369a1; --l3: #0284c7; --l4: #38bdf8; --accent: #38bdf8; --accent-2: #0284c7; }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       min-height: 100vh;
       background-color: var(--bg);
       background-image:
-        radial-gradient(ellipse 80% 45% at 50% -12%, rgba(139, 92, 246, 0.22), transparent 70%),
-        radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-      background-size: 100% 100%, 24px 24px;
+        radial-gradient(ellipse 85% 45% at 50% -12%, var(--ambient), transparent 70%),
+        radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 22px 22px;
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-      line-height: 1.4;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, sans-serif;
+      line-height: 1.42;
       -webkit-font-smoothing: antialiased;
     }
     body.light {
       background-image:
-        radial-gradient(ellipse 80% 45% at 50% -12%, rgba(139, 92, 246, 0.10), transparent 70%),
-        radial-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+        radial-gradient(ellipse 85% 45% at 50% -12%, var(--ambient), transparent 70%),
+        radial-gradient(rgba(0, 0, 0, 0.045) 1px, transparent 1px);
     }
+    .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: 0.06em; }
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      backdrop-filter: blur(14px);
-      background: rgba(9, 9, 11, 0.78);
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(18px);
+      background: rgba(7, 7, 11, 0.78);
       border-bottom: 1px solid var(--border);
       padding: 10px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
-    body.light .topbar { background: rgba(250, 250, 250, 0.84); }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.2px; }
+    body.light .topbar { background: rgba(245, 245, 247, 0.85); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
     .p-logo {
       width: 28px; height: 28px; border-radius: 8px;
-      background: linear-gradient(135deg, #8b5cf6 0%, #581c87 100%);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      border: 1px solid rgba(255,255,255,0.22);
       display: inline-flex; align-items: center; justify-content: center;
       font-weight: 800; font-size: 15px; color: #fff; position: relative;
-      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+      box-shadow: 0 4px 16px var(--ambient);
     }
-    .p-dot {
-      position: absolute; right: 3px; bottom: 3px; width: 5px; height: 5px;
-      border-radius: 999px; background: #34d399;
-    }
+    .p-dot { position: absolute; right: 3px; bottom: 3px; width: 5px; height: 5px; border-radius: 999px; background: var(--ok); }
     .nav-rail {
-      display: inline-flex;
-      gap: 3px;
-      padding: 4px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      flex-wrap: wrap;
+      display: inline-flex; gap: 3px; padding: 4px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
     }
     .tab-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      padding: 6px 13px;
-      border-radius: 7px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      background: transparent; color: var(--muted); border: none;
+      padding: 6px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.16s ease;
     }
     .tab-btn:hover { color: var(--text); }
-    .tab-btn.active {
-      color: var(--text);
-      background: var(--surface-solid);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06);
-    }
+    .tab-btn.active { color: var(--text); background: var(--surface-solid); box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
     .controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    select, input[type="search"], input[type="text"], input[type="number"], button.ctl {
-      background: var(--surface-solid);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 500;
-      transition: border-color 0.15s ease, background 0.15s ease;
+    .timer-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--surface-solid); font-size: 11.5px; cursor: pointer;
     }
-    button.ctl:hover, select:hover { border-color: var(--border-hover); }
-    button.ctl, select { cursor: pointer; }
+    .timer-pill.on { border-color: var(--accent); color: var(--accent); }
+    select, input, textarea, button.ctl {
+      background: var(--surface-solid); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px; padding: 7px 11px; font-size: 12.5px; font-family: inherit;
+    }
+    button.ctl, select { cursor: pointer; font-weight: 500; transition: all 0.15s ease; }
+    button.ctl:hover, select:hover { border-color: var(--border-glow); }
     button.ctl.primary {
-      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-      border-color: rgba(196, 181, 253, 0.35);
-      color: #fff;
-      font-weight: 600;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: rgba(255,255,255,0.22); color: #fff; font-weight: 600;
     }
-    button.ctl.primary:hover { filter: brightness(1.08); }
-    input[type="search"] { min-width: 210px; }
-    .container { max-width: 1220px; margin: 0 auto; padding: 20px 24px 44px; }
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; animation: fadeIn 0.16s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+    button.ctl.danger { border-color: rgba(251, 113, 133, 0.35); color: var(--danger); }
+    textarea { width: 100%; min-height: 150px; resize: vertical; line-height: 1.55; }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
+    .container { max-width: 1240px; margin: 0 auto; padding: 18px 24px 56px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: rise 0.2s ease; }
+    @keyframes rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .alert-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding: 11px 16px; border-radius: 14px; margin-bottom: 16px;
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.14), rgba(168, 85, 247, 0.12));
+      border: 1px solid rgba(251, 191, 36, 0.4); font-size: 13px;
     }
-    @media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
 
-    .card, .kpi-card {
+    /* Apple Bento + Anime Corner Frame Card */
+    .bento {
+      position: relative;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
+      border-radius: 18px;
+      padding: 18px 20px;
       margin-bottom: 16px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      transition: border-color 0.18s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 30px rgba(0, 0, 0, 0.22);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .kpi-card { margin-bottom: 0; padding: 15px 17px; }
-    .kpi-card:hover { border-color: var(--border-hover); }
-    .kpi-top { display: flex; align-items: center; justify-content: space-between; }
-    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.65px; color: var(--muted); font-weight: 600; }
-    .kpi-icon { width: 15px; height: 15px; color: var(--accent); opacity: 0.9; }
-    .kpi-val { font-size: 26px; font-weight: 700; margin-top: 6px; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
-    .kpi-val.accent { background: linear-gradient(90deg, #c084fc, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .kpi-val.extra { color: var(--extra); }
-    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; display: flex; justify-content: space-between; gap: 6px; }
-    .prog-track { height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); margin-top: 10px; overflow: hidden; }
+    .bento::before, .bento::after {
+      content: ""; position: absolute; width: 10px; height: 10px; pointer-events: none;
+      border-color: var(--accent); opacity: 0.45; transition: opacity 0.2s ease;
+    }
+    .bento::before { top: 8px; left: 8px; border-top: 1.5px solid; border-left: 1.5px solid; border-top-left-radius: 4px; }
+    .bento::after { bottom: 8px; right: 8px; border-bottom: 1.5px solid; border-right: 1.5px solid; border-bottom-right-radius: 4px; }
+    .bento:hover { border-color: var(--border-glow); box-shadow: 0 0 28px var(--ambient); }
+    .bento:hover::before, .bento:hover::after { opacity: 0.95; }
+
+    .kpi-card { margin-bottom: 0; padding: 15px 18px; }
+    .kpi-tag { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 27px; font-weight: 700; margin-top: 6px; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
+    .kpi-val.accent { background: linear-gradient(90deg, #fff, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    body.light .kpi-val.accent { -webkit-text-fill-color: var(--accent-2); }
+    .kpi-val.gold { color: var(--gold); }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; display: flex; justify-content: space-between; gap: 6px; }
+    .prog-track { height: 5px; border-radius: 999px; background: rgba(255,255,255,0.08); margin-top: 10px; overflow: hidden; }
     body.light .prog-track { background: #e4e4e7; }
     .prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent-2), var(--accent)); border-radius: 999px; transition: width 0.3s ease; }
 
     .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-    .card-title { font-size: 14px; font-weight: 700; margin: 0; letter-spacing: -0.1px; }
-    .card-sub { font-size: 12px; color: var(--muted); }
+    .card-title { font-size: 14.5px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px; }
+    .dot-tag { font-size: 10px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); text-transform: uppercase; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
     .heatmap-scroll { overflow-x: auto; }
 
     .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
-    .cal-hdr { text-align: center; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; padding-bottom: 4px; }
+    .cal-hdr { text-align: center; font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; padding-bottom: 4px; }
     .cal-tile {
-      min-height: 66px; border-radius: 10px; padding: 8px 9px;
-      border: 1px solid var(--border);
-      display: flex; flex-direction: column; justify-content: space-between;
-      cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease;
+      min-height: 62px; border-radius: 11px; padding: 8px; border: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: transform 0.12s ease;
     }
     .cal-tile:hover { transform: translateY(-2px); border-color: var(--accent); }
     .cal-tile.l0 { background: var(--l0); color: var(--muted); }
     .cal-tile.l1 { background: var(--l1); color: var(--text); }
     .cal-tile.l2 { background: var(--l2); color: #fff; }
     .cal-tile.l3 { background: var(--l3); color: #fff; }
-    .cal-tile.l4 { background: var(--l4); color: #fff; box-shadow: 0 0 14px rgba(168, 85, 247, 0.28); }
-    .cal-top { display: flex; justify-content: space-between; font-weight: 700; font-size: 12.5px; }
+    .cal-tile.l4 { background: var(--l4); color: #fff; box-shadow: 0 0 14px var(--ambient); }
+    .cal-top { display: flex; justify-content: space-between; font-weight: 700; font-size: 12px; }
     .cal-hrs { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .cal-extra { font-size: 10px; opacity: 0.88; }
 
     .strip { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
-    .pill {
-      width: 24px; height: 24px; border-radius: 6px; font-size: 10.5px; font-weight: 600;
-      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-      border: 1px solid var(--border);
-    }
+    .pill { width: 24px; height: 24px; border-radius: 6px; font-size: 10.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid var(--border); }
     .pill.l0 { background: var(--l0); color: var(--muted); }
     .pill.l1 { background: var(--l1); color: #fff; }
     .pill.l2 { background: var(--l2); color: #fff; }
     .pill.l3 { background: var(--l3); color: #fff; }
     .pill.l4 { background: var(--l4); color: #fff; }
 
-    .donut-wrap { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
-    .legend-list { flex: 1 1 220px; display: flex; flex-direction: column; gap: 8px; }
-    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; }
-    .legend-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .donut-wrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .legend-list { flex: 1 1 210px; display: flex; flex-direction: column; gap: 7px; }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+    .legend-left { display: flex; align-items: center; gap: 8px; }
     .swatch { width: 9px; height: 9px; border-radius: 3px; flex: 0 0 auto; }
 
-    .timeline-bar { display: flex; height: 24px; border-radius: 8px; overflow: hidden; background: var(--bg); border: 1px solid var(--border); margin-bottom: 12px; }
+    .timeline-bar { display: flex; height: 22px; border-radius: 8px; overflow: hidden; background: var(--bg); border: 1px solid var(--border); margin-bottom: 12px; }
     .tl-seg { height: 100%; min-width: 2px; cursor: pointer; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 600; }
+    th { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 600; }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.clickable { cursor: pointer; }
     tr:hover td { background: var(--surface-2); }
 
     .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
     .badge-ok { background: rgba(52, 211, 153, 0.14); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.25); }
-    .badge-warn { background: rgba(248, 113, 113, 0.16); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.25); }
-    .badge-extra { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .badge-warn { background: rgba(251, 113, 133, 0.16); color: #fb7185; border: 1px solid rgba(251, 113, 133, 0.25); }
+    .badge-cat { background: rgba(168, 85, 247, 0.14); color: var(--accent); padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 600; }
     .pulse-dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; animation: pulse 2s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-    .field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; }
-    .field label { color: var(--muted); font-size: 11.5px; font-weight: 600; }
-    .tooltip {
-      position: fixed; pointer-events: none; z-index: 100;
-      background: rgba(18, 18, 23, 0.96); backdrop-filter: blur(8px);
-      color: #fafafa; border: 1px solid rgba(167, 139, 250, 0.35);
-      border-radius: 9px; padding: 8px 11px; font-size: 12px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.55); display: none; max-width: 260px;
-    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .row-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); margin-top: 8px; font-size: 12.5px; }
+    .tooltip { position: fixed; pointer-events: none; z-index: 100; background: rgba(16,16,22,0.96); backdrop-filter: blur(8px); color: #fafafa; border: 1px solid var(--border-glow); border-radius: 10px; padding: 8px 11px; font-size: 12px; box-shadow: 0 12px 30px rgba(0,0,0,0.55); display: none; max-width: 260px; }
     .bar-hover:hover { opacity: 0.85; cursor: pointer; }
   </style>
 </head>
@@ -252,29 +261,27 @@
       <span id="liveBadge" class="badge badge-ok"><span class="pulse-dot"></span><span id="liveTxt">Live</span></span>
     </div>
     <div class="nav-rail">
-      <button class="tab-btn active" data-tab="overview">Overview</button>
-      <button class="tab-btn" data-tab="daily">Daily</button>
-      <button class="tab-btn" data-tab="monthly">Monthly</button>
-      <button class="tab-btn" data-tab="explorer">Apps &amp; Tabs</button>
+      <button class="tab-btn active" data-tab="home">Home</button>
+      <button class="tab-btn" data-tab="notebook">Notebook &amp; Alerts</button>
       <button class="tab-btn" data-tab="settings">Settings</button>
     </div>
     <div class="controls">
+      <button class="timer-pill mono" id="topTimerBtn" title="Clockify Focus Timer">⏱ <span id="topTimerTxt">Start Focus</span></button>
       <button class="ctl" id="pauseBtn">Pause</button>
-      <button class="ctl" id="modeToggle">Theme</button>
+      <button class="ctl" id="modeToggle">Light / Dark</button>
       <button class="ctl" id="refreshBtn">Refresh</button>
     </div>
   </div>
 
   <div class="container">
-    <div id="tab-overview" class="tab-pane active">
-      <div id="ov-kpis" class="kpi-grid"></div>
+    <!-- HOME: Single unified scrolling Bento dashboard (no duplicates) -->
+    <div id="tab-home" class="tab-pane active">
+      <div id="alertBanner" style="display:none;" class="alert-bar"></div>
+      <div id="home-kpis" class="kpi-grid"></div>
 
-      <div class="card">
+      <div class="bento">
         <div class="card-head">
-          <div>
-            <h2 class="card-title">52-Week Activity</h2>
-            <div class="card-sub" id="gh-sub"></div>
-          </div>
+          <h2 class="card-title">52-Week Activity <span class="dot-tag mono" id="gh-sub">GRID.52W</span></h2>
           <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);">
             Less
             <span class="pill l0" style="width:11px;height:11px;cursor:default;"></span>
@@ -289,133 +296,171 @@
       </div>
 
       <div class="grid-2">
-        <div class="card">
+        <div class="bento">
           <div class="card-head">
-            <h2 class="card-title">14-Day Trend</h2>
-            <span class="card-sub">Purple: goal · Amber: extra</span>
+            <h2 class="card-title">14-Day Trend <span class="dot-tag mono">ACTIVE + EXTRA</span></h2>
+            <span class="card-sub">Gold = overtime</span>
           </div>
-          <div id="ov-bar"></div>
+          <div id="home-bar"></div>
         </div>
-        <div class="card">
+        <div class="bento">
           <div class="card-head">
-            <h2 class="card-title">App Share</h2>
-            <span class="card-sub" id="ov-app-sub">All-time</span>
+            <h2 class="card-title">Category &amp; App Share <span class="dot-tag mono">CLOCKIFY</span></h2>
+            <span class="card-sub" id="home-cat-sub">Today</span>
           </div>
-          <div id="ov-donut"></div>
+          <div id="home-donut"></div>
         </div>
       </div>
 
-      <div class="card">
+      <div class="bento">
         <div class="card-head">
-          <h2 class="card-title" id="ov-cal-title">This Month</h2>
-          <span class="card-sub">Click any day for details</span>
+          <h2 class="card-title">Monthly Streak Calendar <span class="dot-tag mono" id="calTag">MONTH</span></h2>
+          <select id="monthSelect"></select>
         </div>
-        <div id="ov-cal"></div>
+        <div id="home-cal"></div>
+      </div>
+
+      <div class="bento" id="daySection">
+        <div class="card-head">
+          <h2 class="card-title">Day Inspector <span class="dot-tag mono" id="dayMetaTag">BOOT → SHUTDOWN</span></h2>
+          <div style="display:flex;align-items:center;gap:7px;">
+            <button class="ctl" id="prevDayBtn">←</button>
+            <select id="daySelect"></select>
+            <button class="ctl" id="nextDayBtn">→</button>
+          </div>
+        </div>
+        <div id="day-timeline-bar"></div>
+        <div class="grid-2" style="margin-top:12px;">
+          <div>
+            <div class="card-head"><h3 class="card-title" style="font-size:13px;">Hourly Activity</h3><span class="card-sub">00:00 → 23:00</span></div>
+            <div id="day-hourly-bar"></div>
+          </div>
+          <div>
+            <div class="card-head"><h3 class="card-title" style="font-size:13px;">Apps Breakdown</h3><span class="card-sub">Click row to filter tabs</span></div>
+            <div id="day-apps-table" style="max-height:220px;overflow:auto;"></div>
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <div class="card-head">
+            <h3 class="card-title" style="font-size:13px;">Screens, Tabs &amp; Timeline</h3>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span id="appFilterChip" class="badge-cat" style="display:none;cursor:pointer;" title="Click to clear filter"></span>
+              <input type="search" id="tabSearch" placeholder="Filter tabs or apps..." style="min-width:190px;" />
+            </div>
+          </div>
+          <div id="day-tabs-table" style="max-height:280px;overflow:auto;"></div>
+        </div>
       </div>
     </div>
 
-    <div id="tab-daily" class="tab-pane">
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button class="ctl" id="prevDayBtn">←</button>
-          <select id="daySelect"></select>
-          <button class="ctl" id="nextDayBtn">→</button>
+    <!-- NOTEBOOK & ALERTS: Daily notes, Offline time, Clockify Timer, Meetings & Unread Alerts -->
+    <div id="tab-notebook" class="tab-pane">
+      <div class="bento" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h2 class="card-title">Daily Notebook, Offline Time &amp; Reminders <span class="dot-tag mono">LOG.POSE</span></h2>
+          <div class="card-sub">Manage your full day — screen time, offline hours, notes, focus timer &amp; meeting alerts</div>
         </div>
-        <div id="daily-session-meta" class="card-sub"></div>
+        <select id="nbDaySelect"></select>
       </div>
-      <div id="daily-kpis" class="kpi-grid"></div>
+
       <div class="grid-2">
-        <div class="card">
-          <div class="card-head"><h2 class="card-title">Hourly Activity</h2><span class="card-sub">00:00 → 23:00</span></div>
-          <div id="daily-hourly-bar"></div>
+        <div class="bento">
+          <div class="card-head">
+            <h2 class="card-title">Daily Worklog Notes <span class="dot-tag mono">MARKDOWN</span></h2>
+            <span id="noteSaveStatus" class="card-sub" style="color:var(--ok);"></span>
+          </div>
+          <textarea id="dayNotesInput" placeholder="Write what you worked on today, wins, blockers, or tomorrow's plan..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+            <span class="card-sub">Saved per date automatically</span>
+            <button class="ctl primary" id="saveNotesBtn">Save Notes</button>
+          </div>
         </div>
-        <div class="card">
-          <div class="card-head"><h2 class="card-title">Day Apps</h2><span class="card-sub">Active split</span></div>
-          <div id="daily-donut"></div>
+
+        <div class="bento">
+          <div class="card-head">
+            <h2 class="card-title">Clockify Focus Timer <span class="dot-tag mono">STOPWATCH</span></h2>
+            <span id="timerBig" class="mono" style="font-size:18px;font-weight:700;color:var(--accent);">00:00:00</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Task</label><input type="text" id="tmTask" placeholder="e.g. API Integration" /></div>
+            <div class="field"><label>Project</label><input type="text" id="tmProj" value="Deep Work" /></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <button class="ctl primary" id="tmToggleBtn">Start Timer</button>
+          </div>
+          <div id="clockifyList" style="margin-top:12px;max-height:140px;overflow:auto;"></div>
         </div>
       </div>
-      <div class="card">
-        <div class="card-head"><h2 class="card-title">Boot-to-Shutdown Timeline</h2><span class="card-sub">Session blocks</span></div>
-        <div id="daily-timeline-bar"></div>
-        <div id="daily-timeline-table" style="max-height:360px;overflow:auto;"></div>
+
+      <div class="grid-2">
+        <div class="bento">
+          <div class="card-head">
+            <h2 class="card-title">Offline Time Logger <span class="dot-tag mono">OFFLINE</span></h2>
+            <span class="card-sub">Adds to daily total &amp; heatmap</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Activity</label><input type="text" id="offTitle" placeholder="e.g. Client Call / Reading" /></div>
+            <div class="field"><label>Category</label><select id="offCat"><option>Meeting</option><option>Reading / Study</option><option>Planning</option><option>Deep Work</option></select></div>
+            <div class="field"><label>Minutes</label><input type="number" id="offMins" value="30" min="5" max="720" /></div>
+          </div>
+          <button class="ctl primary" id="addOfflineBtn" style="margin-top:12px;">+ Add Offline Time</button>
+          <div id="offlineList" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="bento">
+          <div class="card-head">
+            <h2 class="card-title">Meetings &amp; Unread Alerts <span class="dot-tag mono">REMINDERS</span></h2>
+            <span class="card-sub">Notifies before meeting &amp; unchecked Teams/Slack</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Meeting Title</label><input type="text" id="mtTitle" placeholder="e.g. Daily Standup" /></div>
+            <div class="field"><label>Time (HH:MM)</label><input type="time" id="mtTime" value="16:30" /></div>
+            <div class="field"><label>App</label><select id="mtApp"><option>Microsoft Teams</option><option>Google Meet</option><option>Zoom</option><option>Slack</option></select></div>
+          </div>
+          <button class="ctl primary" id="addMeetingBtn" style="margin-top:12px;">+ Schedule Reminder</button>
+          <div id="unreadList" style="margin-top:10px;"></div>
+          <div id="meetingList" style="margin-top:8px;"></div>
+        </div>
       </div>
     </div>
 
-    <div id="tab-monthly" class="tab-pane">
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <select id="monthSelect"></select>
-        <div id="monthly-meta" class="card-sub"></div>
-      </div>
-      <div id="monthly-kpis" class="kpi-grid"></div>
-      <div class="card">
-        <div class="card-head"><h2 class="card-title">Monthly Hours &amp; Extra Time</h2><span class="card-sub">Dashed line = daily goal</span></div>
-        <div id="monthly-bar"></div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h2 class="card-title">Streak Calendar</h2><span class="card-sub">🔥 Goal met</span></div>
-        <div id="monthly-cal"></div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h2 class="card-title">Daily History</h2></div>
-        <div id="monthly-table" style="overflow-x:auto;"></div>
-      </div>
-    </div>
-
-    <div id="tab-explorer" class="tab-pane">
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <select id="expScopeSelect"></select>
-        <input type="search" id="expSearch" placeholder="Search apps or tabs..." />
-      </div>
-      <div class="card">
-        <div class="card-head"><h2 class="card-title">Applications</h2><span class="card-sub">Opens, switches, time &amp; input</span></div>
-        <div id="exp-apps-table" style="overflow-x:auto;"></div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h2 class="card-title">Screens &amp; Browser Tabs</h2></div>
-        <div id="exp-tabs-table" style="overflow-x:auto;max-height:460px;overflow-y:auto;"></div>
-      </div>
-    </div>
-
+    <!-- SETTINGS -->
     <div id="tab-settings" class="tab-pane">
-      <div class="card">
+      <div class="bento">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Preferences &amp; Export</h2>
-            <div class="card-sub">100% local data · Stored on this PC</div>
+            <h2 class="card-title">Preferences, Anime Themes &amp; Export <span class="dot-tag mono">CONFIG</span></h2>
+            <div class="card-sub">100% local · Zero cloud</div>
           </div>
           <span id="saveMsg" class="card-sub" style="color:var(--ok);"></span>
         </div>
         <div class="form-grid">
+          <div class="field"><label>Daily Goal (hours)</label><input type="number" id="cfgGoal" step="0.5" min="0.5" max="24" /></div>
+          <div class="field"><label>Idle Timeout (sec)</label><input type="number" id="cfgIdle" step="30" min="30" max="3600" /></div>
+          <div class="field"><label>Meeting Alert Before (min)</label><input type="number" id="cfgLead" min="1" max="120" /></div>
+          <div class="field"><label>Unread Msg Alert After (min)</label><input type="number" id="cfgUnread" min="1" max="120" /></div>
           <div class="field">
-            <label for="cfgGoal">Daily Goal (hours)</label>
-            <input type="number" id="cfgGoal" step="0.5" min="0.5" max="24" />
-          </div>
-          <div class="field">
-            <label for="cfgIdle">Idle Timeout (seconds)</label>
-            <input type="number" id="cfgIdle" step="30" min="30" max="3600" />
-          </div>
-          <div class="field">
-            <label for="cfgTheme">Color Palette</label>
+            <label>Anime / Brand Theme</label>
             <select id="cfgTheme">
-              <option value="purple-pulse">Violet Purple (Default)</option>
-              <option value="github-green">Emerald Green</option>
-              <option value="ocean-blue">Ocean Blue</option>
+              <option value="anime-gear5">Gear 5 Violet (One Piece Purple)</option>
+              <option value="nothing-mono">Nothing Mono (Dot-Matrix Red)</option>
+              <option value="onepiece-ocean">Grand Line Ocean (Cyan)</option>
+              <option value="github-green">Emerald Classic</option>
             </select>
           </div>
-          <div class="field">
-            <label for="cfgVault">Obsidian Vault Path (optional)</label>
-            <input type="text" id="cfgVault" placeholder="e.g. d:\worklog" />
-          </div>
+          <div class="field"><label>Obsidian Vault Folder (optional)</label><input type="text" id="cfgVault" placeholder="e.g. d:\worklog" /></div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;font-size:12.5px;">
-          <label><input type="checkbox" id="cfgClicks" /> Mouse clicks</label>
-          <label><input type="checkbox" id="cfgKeys" /> Keystroke counts (private)</label>
-          <label><input type="checkbox" id="cfgAutostart" /> Launch on Windows startup</label>
+          <label><input type="checkbox" id="cfgClicks" /> Count clicks</label>
+          <label><input type="checkbox" id="cfgKeys" /> Count keystrokes</label>
+          <label><input type="checkbox" id="cfgMtRem" /> Pre-meeting reminders</label>
+          <label><input type="checkbox" id="cfgUnreadRem" /> Unread Teams/Slack alerts</label>
+          <label><input type="checkbox" id="cfgAutostart" /> Start with Windows</label>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">
-          <button class="ctl primary" id="saveCfgBtn">Save Changes</button>
+          <button class="ctl primary" id="saveCfgBtn">Save Settings</button>
           <button class="ctl" id="syncObsBtn">Sync Obsidian</button>
-          <a class="ctl" href="/api/export.csv" download="worklog-export.csv" style="text-decoration:none;">Download CSV</a>
+          <a class="ctl" href="/api/export.csv" download="worklog-export.csv" style="text-decoration:none;">Export CSV</a>
         </div>
       </div>
     </div>
@@ -424,13 +469,12 @@
   <div id="tooltip" class="tooltip"></div>
 
   <script>
-    const PALETTE = ["#a855f7", "#38bdf8", "#34d399", "#f59e0b", "#f472b6", "#818cf8", "#2dd4bf", "#fb7185"];
+    const PALETTE = ["#a855f7", "#22d3ee", "#34d399", "#fbbf24", "#fb7185", "#818cf8", "#2dd4bf", "#f97316"];
     const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
     const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-    const DAYS_SHORT = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
     let DATA = null, dayMap = new Map(), allDates = [], allMonths = [];
-    let activeTab = "overview", selectedDay = "", selectedMonth = "", expScope = "", settingsLoaded = false;
+    let activeTab = "home", selectedDay = "", selectedMonth = "", appFilter = "", settingsLoaded = false, notesDirty = false;
 
     const tipEl = document.getElementById("tooltip");
     document.addEventListener("mousemove", evt => {
@@ -442,8 +486,23 @@
       tipEl.style.top = Math.min(window.innerHeight - 95, evt.clientY + 14) + "px";
     });
     document.addEventListener("click", evt => {
-      const target = evt.target && evt.target.closest ? evt.target.closest("[data-day]") : null;
-      if (target) openDay(target.getAttribute("data-day"));
+      const dayNode = evt.target && evt.target.closest ? evt.target.closest("[data-day]") : null;
+      if (dayNode) {
+        const ymd = dayNode.getAttribute("data-day");
+        if (dayMap.has(ymd)) {
+          selectedDay = ymd;
+          notesDirty = false;
+          renderDaySection();
+          renderNotebook();
+          const sec = document.getElementById("daySection");
+          if (activeTab === "home" && sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+      const appNode = evt.target && evt.target.closest ? evt.target.closest("[data-app]") : null;
+      if (appNode) {
+        appFilter = appNode.getAttribute("data-app") || "";
+        renderDayTables();
+      }
     });
 
     function pad2(n) { return String(n).padStart(2, "0"); }
@@ -453,6 +512,10 @@
       if (h > 0) return h + "h " + m + "m";
       if (m > 0) return m + "m " + s + "s";
       return s + "s";
+    }
+    function fmtClock(sec) {
+      sec = Math.max(0, Math.round(sec || 0));
+      return pad2(Math.floor(sec / 3600)) + ":" + pad2(Math.floor((sec % 3600) / 60)) + ":" + pad2(sec % 60);
     }
     function fmtNum(n) { return Number(n || 0).toLocaleString("en-US"); }
     function fmtTime(iso) { return iso && iso.includes("T") ? iso.slice(11, 16) : "-"; }
@@ -470,20 +533,15 @@
     }
 
     function applyTheme(t) {
-      document.body.classList.remove("theme-green", "theme-ocean");
+      document.body.classList.remove("theme-nothing", "theme-ocean", "theme-green");
+      if (t === "nothing-mono") document.body.classList.add("theme-nothing");
+      if (t === "onepiece-ocean" || t === "ocean-blue") document.body.classList.add("theme-ocean");
       if (t === "github-green") document.body.classList.add("theme-green");
-      if (t === "ocean-blue") document.body.classList.add("theme-ocean");
     }
 
-    function renderKpis(elId, cards) {
-      document.getElementById(elId).innerHTML = cards.map(c =>
-        '<div class="kpi-card">' +
-          '<div class="kpi-top"><span class="kpi-label">' + esc(c.label) + '</span>' + (c.icon || '') + '</div>' +
-          '<div class="kpi-val ' + (c.cls || '') + '">' + esc(c.value) + '</div>' +
-          '<div class="kpi-sub"><span>' + esc(c.subL || '') + '</span><span>' + esc(c.subR || '') + '</span></div>' +
-          (typeof c.progress === "number" ? '<div class="prog-track"><div class="prog-fill" style="width:' + Math.min(100, Math.max(0, c.progress)).toFixed(1) + '%"></div></div>' : '') +
-        '</div>'
-      ).join("");
+    async function postJson(url, body) {
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+      return res.json();
     }
 
     function renderStackedBarSvg(containerId, items, goalHours, forceMinutes) {
@@ -498,21 +556,16 @@
         return { label: i.label, reg: useMin ? reg / 60 : reg / 3600, ext: useMin ? ext / 60 : ext / 3600, tot: useMin ? (i.active || 0) / 60 : (i.active || 0) / 3600, raw: i };
       });
       const maxY = Math.max(useMin ? 15 : Math.ceil(goalHours * 1.15), ...vals.map(v => v.tot * 1.15));
-      const W = 680, H = 215, padL = 40, padR = 12, padT = 16, padB = 28;
+      const W = 680, H = 200, padL = 40, padR = 12, padT = 14, padB = 26;
       const plotW = W - padL - padR, plotH = H - padT - padB;
-      const slot = plotW / Math.max(1, vals.length);
-      const barW = Math.max(5, Math.min(26, slot * 0.66));
+      const slot = plotW / Math.max(1, vals.length), barW = Math.max(5, Math.min(26, slot * 0.66));
+      const gid = "g_" + containerId;
 
-      const gradId = "g_" + containerId;
-      let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;">' +
-        '<defs>' +
-          '<linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#6d28d9"/></linearGradient>' +
-          '<linearGradient id="' + gradId + '_ext" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient>' +
-        '</defs>';
-
+      let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;"><defs>' +
+        '<linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)"/><stop offset="100%" stop-color="var(--accent-2)"/></linearGradient>' +
+        '<linearGradient id="' + gid + '_ext" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs>';
       for (let t = 0; t <= 4; t++) {
-        const yv = (maxY * t) / 4;
-        const y = padT + plotH - (yv / maxY) * plotH;
+        const yv = (maxY * t) / 4, y = padT + plotH - (yv / maxY) * plotH;
         svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--border)" stroke-dasharray="2,3" />';
         svg += '<text x="' + (padL - 6) + '" y="' + (y + 3) + '" text-anchor="end" font-size="10" fill="var(--muted)">' + (useMin ? Math.round(yv) : yv.toFixed(1)) + unit + '</text>';
       }
@@ -522,49 +575,49 @@
       }
       const stepLabel = vals.length > 18 ? 3 : (vals.length > 12 ? 2 : 1);
       vals.forEach((v, idx) => {
-        const cx = padL + idx * slot + slot / 2;
-        const bx = cx - barW / 2;
-        const regH = (v.reg / maxY) * plotH;
-        const extH = (v.ext / maxY) * plotH;
-        const yReg = padT + plotH - regH;
-        const yExt = yReg - extH;
+        const cx = padL + idx * slot + slot / 2, bx = cx - barW / 2;
+        const regH = (v.reg / maxY) * plotH, extH = (v.ext / maxY) * plotH;
+        const yReg = padT + plotH - regH, yExt = yReg - extH;
         const tip = esc(v.raw.tip || (v.label + ": " + fmtDur(v.raw.active)));
         svg += '<g class="bar-hover" data-tip="' + tip + '">';
-        if (regH > 0) svg += '<rect x="' + bx + '" y="' + yReg + '" width="' + barW + '" height="' + regH + '" rx="3" fill="url(#' + gradId + ')" />';
-        if (extH > 0) svg += '<rect x="' + bx + '" y="' + yExt + '" width="' + barW + '" height="' + extH + '" rx="3" fill="url(#' + gradId + '_ext)" />';
+        if (regH > 0) svg += '<rect x="' + bx + '" y="' + yReg + '" width="' + barW + '" height="' + regH + '" rx="3" fill="url(#' + gid + ')" />';
+        if (extH > 0) svg += '<rect x="' + bx + '" y="' + yExt + '" width="' + barW + '" height="' + extH + '" rx="3" fill="url(#' + gid + '_ext)" />';
         if (regH + extH === 0) svg += '<rect x="' + bx + '" y="' + (padT + plotH - 2) + '" width="' + barW + '" height="2" rx="1" fill="var(--l0)" />';
         svg += '</g>';
-        if (idx % stepLabel === 0) svg += '<text x="' + cx + '" y="' + (H - 9) + '" text-anchor="middle" font-size="10" fill="var(--muted)">' + esc(v.label) + '</text>';
+        if (idx % stepLabel === 0) svg += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="var(--muted)">' + esc(v.label) + '</text>';
       });
       svg += '</svg>';
       el.innerHTML = svg;
     }
 
-    function renderDonut(containerId, appList, totalSec) {
+    function renderCategoryDonut(containerId, dayObj) {
       const el = document.getElementById(containerId);
-      if (!appList || appList.length === 0 || totalSec <= 0) {
-        el.innerHTML = '<div class="card-sub">No activity yet</div>';
-        return;
+      const catMap = new Map();
+      (dayObj && dayObj.apps ? dayObj.apps : []).forEach(a => {
+        const cat = a.category || "Other";
+        catMap.set(cat, (catMap.get(cat) || 0) + (a.activeSeconds || 0));
+      });
+      if (dayObj && dayObj.offlineSeconds > 0) {
+        catMap.set("Offline", (catMap.get("Offline") || 0) + dayObj.offlineSeconds);
       }
-      const top = appList.slice(0, 6);
-      const restSec = appList.slice(6).reduce((a, b) => a + (b.activeSeconds || 0), 0);
-      const slices = top.map((a, i) => ({ name: a.appName, sec: a.activeSeconds || 0, color: PALETTE[i % PALETTE.length] }));
-      if (restSec > 0) slices.push({ name: "Other", sec: restSec, color: "#52525b" });
+      const slices = Array.from(catMap.entries()).map(([name, sec], i) => ({ name, sec, color: PALETTE[i % PALETTE.length] })).sort((a, b) => b.sec - a.sec);
+      const totalSec = slices.reduce((a, b) => a + b.sec, 0);
+      if (totalSec <= 0) { el.innerHTML = '<div class="card-sub">Waiting for activity...</div>'; return; }
 
-      const r = 54, c = 2 * Math.PI * r;
+      const r = 52, c = 2 * Math.PI * r;
       let offset = 0;
-      let arcs = '<svg viewBox="0 0 150 150" style="width:148px;height:148px;flex:0 0 auto;"><circle cx="75" cy="75" r="' + r + '" fill="none" stroke="var(--surface-2)" stroke-width="20" />';
+      let arcs = '<svg viewBox="0 0 144 144" style="width:142px;height:142px;flex:0 0 auto;"><circle cx="72" cy="72" r="' + r + '" fill="none" stroke="var(--surface-2)" stroke-width="19" />';
       slices.forEach(s => {
         const len = (s.sec / totalSec) * c;
-        arcs += '<circle cx="75" cy="75" r="' + r + '" fill="none" stroke="' + s.color + '" stroke-width="20" stroke-dasharray="' + len.toFixed(2) + ' ' + c.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 75 75)" />';
+        arcs += '<circle cx="72" cy="72" r="' + r + '" fill="none" stroke="' + s.color + '" stroke-width="19" stroke-dasharray="' + len.toFixed(2) + ' ' + c.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 72 72)" />';
         offset += len;
       });
-      arcs += '<text x="75" y="73" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">' + fmtDur(totalSec) + '</text>';
-      arcs += '<text x="75" y="89" text-anchor="middle" font-size="10" fill="var(--muted)">Active</text></svg>';
+      arcs += '<text x="72" y="70" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--text)">' + fmtDur(totalSec) + '</text>';
+      arcs += '<text x="72" y="86" text-anchor="middle" font-size="9.5" fill="var(--muted)">Total</text></svg>';
 
       const legend = '<div class="legend-list">' + slices.map(s => {
         const pct = ((s.sec / totalSec) * 100).toFixed(1);
-        return '<div class="legend-item"><span class="legend-left"><span class="swatch" style="background:' + s.color + '"></span><span>' + esc(s.name) + '</span></span><span style="color:var(--muted);font-variant-numeric:tabular-nums;">' + fmtDur(s.sec) + ' · ' + pct + '%</span></div>';
+        return '<div class="legend-item"><span class="legend-left"><span class="swatch" style="background:' + s.color + '"></span><span>' + esc(s.name) + '</span></span><span class="mono" style="color:var(--muted);font-size:11.5px;">' + fmtDur(s.sec) + ' · ' + pct + '%</span></div>';
       }).join("") + '</div>';
       el.innerHTML = '<div class="donut-wrap">' + arcs + legend + '</div>';
     }
@@ -594,7 +647,7 @@
             const s = dayMap.get(ymd);
             const lvl = s ? getLevel(s.activeSeconds) : 0;
             const tip = s
-              ? '<b>' + ymd + '</b><br>' + fmtDur(s.activeSeconds) + (s.extraSeconds > 0 ? ' <span style="color:#fbbf24;">(+' + fmtDur(s.extraSeconds) + ')</span>' : '') + '<br>' + fmtNum(s.totalClicks) + ' clicks · ' + esc(s.topApp)
+              ? '<b>' + ymd + '</b><br>' + fmtDur(s.activeSeconds) + (s.offlineSeconds > 0 ? ' (incl. ' + fmtDur(s.offlineSeconds) + ' offline)' : '') + '<br>' + fmtNum(s.totalClicks) + ' clicks · ' + esc(s.topApp)
               : '<b>' + ymd + '</b><br>No activity';
             svg += '<rect x="' + (leftPad + w * step) + '" y="' + (topPad + d * step) + '" width="' + cell + '" height="' + cell + '" rx="3" fill="var(--l' + lvl + ')" stroke="rgba(255,255,255,0.05)" ' + (s ? 'data-day="' + ymd + '" style="cursor:pointer;"' : '') + ' data-tip="' + esc(tip) + '" />';
           }
@@ -603,11 +656,12 @@
       }
       svg += '</svg>';
       document.getElementById("gh-heatmap").innerHTML = svg;
-      document.getElementById("gh-sub").textContent = DATA.streaks.activeDaysCount + " active days · " + DATA.goalHours + "h goal";
+      document.getElementById("gh-sub").textContent = DATA.streaks.activeDaysCount + " DAYS · GOAL " + DATA.goalHours + "H";
     }
 
-    function renderCalendar(containerId, monthStr) {
+    function renderCalendar(monthStr) {
       const [y, m] = monthStr.split("-").map(Number);
+      document.getElementById("calTag").textContent = MONTHS_SHORT[m - 1].toUpperCase() + " " + y;
       const daysInMonth = new Date(y, m, 0).getDate();
       const firstOffset = (new Date(y, m - 1, 1).getDay() + 6) % 7;
       let html = '<div class="cal-grid">' + ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d => '<div class="cal-hdr">' + d + '</div>').join("");
@@ -628,35 +682,44 @@
         html += '<span class="pill l' + lvl + '" ' + (s ? 'data-day="' + ymd + '"' : '') + ' title="' + ymd + (s ? ' · ' + fmtDur(s.activeSeconds) : '') + '">' + pad2(d) + '</span>';
       }
       html += '</div>';
-      document.getElementById(containerId).innerHTML = html;
+      document.getElementById("home-cal").innerHTML = html;
     }
 
-    function aggregateApps(dayList) {
-      const m = new Map();
-      dayList.forEach(s => (s.apps || []).forEach(a => {
-        let g = m.get(a.appName);
-        if (!g) { g = { appName: a.appName, days: 0, launchCount: 0, focusCount: 0, activeSeconds: 0, clicks: 0, keystrokes: 0 }; m.set(a.appName, g); }
-        g.days += 1; g.launchCount += a.launchCount || 0; g.focusCount += a.focusCount || 0;
-        g.activeSeconds += a.activeSeconds || 0; g.clicks += a.clicks || 0; g.keystrokes += a.keystrokes || 0;
-      }));
-      return Array.from(m.values()).sort((a, b) => b.activeSeconds - a.activeSeconds);
-    }
-
-    function renderOverview() {
+    function renderHome() {
       const today = dayMap.get(DATA.todayStr);
       const todaySec = today ? today.activeSeconds : 0;
       const goalSec = DATA.goalHours * 3600;
       const extraSec = Math.max(0, todaySec - goalSec);
-      const remSec = Math.max(0, goalSec - todaySec);
-      const allActive = DATA.days.reduce((a, d) => a + (d.activeSeconds || 0), 0);
       const allExtra = DATA.days.reduce((a, d) => a + (d.extraSeconds || 0), 0);
 
-      renderKpis("ov-kpis", [
-        { label: "Active Today", value: fmtDur(todaySec), subL: todaySec >= goalSec ? "Goal met" : fmtDur(remSec) + " left", subR: "Goal " + DATA.goalHours + "h", progress: (todaySec / Math.max(1, goalSec)) * 100, cls: "accent" },
-        { label: "Extra Time", value: extraSec > 0 ? "+" + fmtDur(extraSec) : "0m", subL: "Total +" + fmtDur(allExtra), subR: "All-time " + fmtDur(allActive), cls: extraSec > 0 ? "extra" : "" },
-        { label: "Streak", value: DATA.streaks.activity.current + (DATA.streaks.activity.current === 1 ? " day" : " days") + (DATA.streaks.activity.current > 0 ? " 🔥" : ""), subL: "Best " + DATA.streaks.activity.longest + "d", subR: DATA.streaks.activeDaysCount + " active" },
-        { label: "Input & Idle", value: today ? fmtNum(today.totalClicks) + " clicks" : "0 clicks", subL: today ? fmtNum(today.totalKeystrokes) + " keys" : "0 keys", subR: today ? "Idle " + fmtDur(today.idleSeconds) + " · Boot " + fmtTime(today.bootTime) : "-" }
-      ]);
+      // Alert banner for unread comms or upcoming meetings
+      const alerts = DATA.unreadAlerts || [];
+      const upcoming = (DATA.meetings || []).filter(m => !m.done && m.date === DATA.todayStr);
+      const banner = document.getElementById("alertBanner");
+      if (alerts.length > 0 || upcoming.length > 0) {
+        const parts = [];
+        alerts.forEach(a => parts.push('🔔 <b>' + esc(a.app) + '</b> (' + a.count + ' unread)'));
+        upcoming.slice(0, 2).forEach(m => parts.push('📅 <b>' + esc(m.time) + '</b> ' + esc(m.title)));
+        banner.innerHTML = '<div>' + parts.join(' &nbsp;·&nbsp; ') + '</div><button class="ctl" onclick="switchTab(\'notebook\')">Open Alerts</button>';
+        banner.style.display = "flex";
+      } else {
+        banner.style.display = "none";
+      }
+
+      const cards = [
+        { tag: "SYS.01 // ACTIVE", val: fmtDur(todaySec), cls: "accent", subL: today && today.offlineSeconds > 0 ? "Incl. " + fmtDur(today.offlineSeconds) + " offline" : "Goal " + DATA.goalHours + "h", subR: Math.round((todaySec / Math.max(1, goalSec)) * 100) + "%", progress: (todaySec / Math.max(1, goalSec)) * 100 },
+        { tag: "SYS.02 // EXTRA", val: extraSec > 0 ? "+" + fmtDur(extraSec) : "0m", cls: extraSec > 0 ? "gold" : "", subL: "Total +" + fmtDur(allExtra), subR: "Overtime" },
+        { tag: "SYS.03 // STREAK", val: DATA.streaks.activity.current + (DATA.streaks.activity.current === 1 ? " day" : " days") + (DATA.streaks.activity.current > 0 ? " 🔥" : ""), cls: "", subL: "Best " + DATA.streaks.activity.longest + "d", subR: DATA.streaks.activeDaysCount + " days" },
+        { tag: "SYS.04 // INPUT", val: today ? fmtNum(today.totalClicks) + " clicks" : "0 clicks", cls: "", subL: today ? fmtNum(today.totalKeystrokes) + " keys" : "0 keys", subR: today ? "Idle " + fmtDur(today.idleSeconds) : "-" }
+      ];
+      document.getElementById("home-kpis").innerHTML = cards.map(c =>
+        '<div class="bento kpi-card">' +
+          '<div class="kpi-tag mono">' + c.tag + '</div>' +
+          '<div class="kpi-val ' + c.cls + '">' + esc(c.val) + '</div>' +
+          '<div class="kpi-sub"><span>' + esc(c.subL) + '</span><span>' + esc(c.subR) + '</span></div>' +
+          (typeof c.progress === "number" ? '<div class="prog-track"><div class="prog-fill" style="width:' + Math.min(100, Math.max(0, c.progress)).toFixed(1) + '%"></div></div>' : '') +
+        '</div>'
+      ).join("");
 
       renderHeatmap();
       const barItems = [];
@@ -665,17 +728,16 @@
         const d = new Date(ref); d.setDate(d.getDate() - i);
         const ymd = fmtYMD(d);
         const s = dayMap.get(ymd);
-        barItems.push({ label: ymd.slice(5), active: s ? s.activeSeconds : 0, tip: '<b>' + ymd + '</b><br>' + fmtDur(s ? s.activeSeconds : 0) + (s && s.extraSeconds > 0 ? '<br>Extra: +' + fmtDur(s.extraSeconds) : '') });
+        barItems.push({ label: ymd.slice(5), active: s ? s.activeSeconds : 0, tip: '<b>' + ymd + '</b><br>' + fmtDur(s ? s.activeSeconds : 0) });
       }
-      renderStackedBarSvg("ov-bar", barItems, DATA.goalHours, false);
-      renderDonut("ov-donut", aggregateApps(DATA.days), allActive);
-      const curM = DATA.todayStr.slice(0, 7);
-      const [cy, cm] = curM.split("-").map(Number);
-      document.getElementById("ov-cal-title").textContent = MONTHS[cm - 1] + " " + cy;
-      renderCalendar("ov-cal", curM);
+      renderStackedBarSvg("home-bar", barItems, DATA.goalHours, false);
+      renderCategoryDonut("home-donut", dayMap.get(selectedDay) || today);
+      document.getElementById("home-cat-sub").textContent = selectedDay;
+      renderCalendar(selectedMonth);
+      renderDaySection();
     }
 
-    function renderDaily() {
+    function renderDaySection() {
       const s = dayMap.get(selectedDay);
       const idx = allDates.indexOf(selectedDay);
       document.getElementById("prevDayBtn").disabled = idx <= 0;
@@ -683,91 +745,73 @@
       document.getElementById("daySelect").value = selectedDay;
       if (!s) return;
 
-      document.getElementById("daily-session-meta").textContent =
-        "Boot " + fmtTime(s.bootTime) + " · Last " + fmtTime(s.lastSeen) + " · " + (s.shutdownTime ? "Off " + fmtTime(s.shutdownTime) : "Active");
-      const goalSec = DATA.goalHours * 3600;
-      renderKpis("daily-kpis", [
-        { label: "Active", value: fmtDur(s.activeSeconds), subL: Math.round((s.activeSeconds / goalSec) * 100) + "% goal", subR: s.topApp, progress: (s.activeSeconds / goalSec) * 100, cls: "accent" },
-        { label: "Extra Time", value: s.extraSeconds > 0 ? "+" + fmtDur(s.extraSeconds) : "0m", subL: "Over " + DATA.goalHours + "h goal", subR: fmtNum(s.totalAppSwitches) + " switches", cls: s.extraSeconds > 0 ? "extra" : "" },
-        { label: "Idle", value: fmtDur(s.idleSeconds), subL: "Boot " + fmtTime(s.bootTime), subR: s.shutdownTime ? "Off " + fmtTime(s.shutdownTime) : "Running" },
-        { label: "Clicks & Keys", value: fmtNum(s.totalClicks), subL: "L:" + s.leftClicks + " R:" + s.rightClicks, subR: fmtNum(s.totalKeystrokes) + " keys" }
-      ]);
-
-      const hItems = (s.hourly || []).map((b, h) => ({ label: pad2(h), active: b.activeSeconds || 0, tip: '<b>' + pad2(h) + ':00</b><br>' + fmtDur(b.activeSeconds) + ' · ' + fmtNum(b.clicks) + ' clicks' }));
-      renderStackedBarSvg("daily-hourly-bar", hItems, 1, true);
-      renderDonut("daily-donut", s.apps || [], s.activeSeconds || 0);
+      document.getElementById("dayMetaTag").textContent = "BOOT " + fmtTime(s.bootTime) + " → " + (s.shutdownTime ? "OFF " + fmtTime(s.shutdownTime) : "ACTIVE");
 
       const blocks = (s.timeline || []).filter(t => t.type !== "event" && (t.seconds || 0) >= 3);
       const totSpan = Math.max(1, blocks.reduce((a, b) => a + b.seconds, 0));
       const appColorMap = new Map();
       (s.apps || []).forEach((a, i) => appColorMap.set(a.appName, PALETTE[i % PALETTE.length]));
-      document.getElementById("daily-timeline-bar").innerHTML = '<div class="timeline-bar">' + blocks.map(b => {
+      document.getElementById("day-timeline-bar").innerHTML = '<div class="timeline-bar">' + blocks.map(b => {
         const pct = (b.seconds / totSpan) * 100;
-        const col = b.type === "idle" ? "#27272a" : (appColorMap.get(b.app) || "#8b5cf6");
+        const col = b.type === "idle" ? "#27272a" : (b.type === "offline" ? "#fbbf24" : (appColorMap.get(b.app) || "#8b5cf6"));
         const tip = '<b>' + esc(b.label) + '</b><br>' + fmtTime(b.start) + ' → ' + fmtTime(b.end) + ' (' + fmtDur(b.seconds) + ')';
         return '<div class="tl-seg" style="width:' + pct.toFixed(2) + '%;background:' + col + '" data-tip="' + esc(tip) + '"></div>';
       }).join("") + '</div>';
 
-      const tlRows = (s.timeline || []).filter(t => t.type === "event" || (t.seconds || 0) >= 3).map(t =>
-        '<tr><td>' + fmtTime(t.start) + '</td><td>' + fmtTime(t.end) + '</td><td class="num">' + (t.type === "event" ? '—' : fmtDur(t.seconds)) + '</td><td>' + (t.type === "event" ? '<b>' + esc(t.label) + '</b>' : esc(t.label)) + '</td><td>' + esc(t.title || '-') + '</td><td class="num">' + fmtNum(t.clicks || 0) + '</td></tr>'
+      const hItems = (s.hourly || []).map((b, h) => ({ label: pad2(h), active: b.activeSeconds || 0, tip: '<b>' + pad2(h) + ':00</b><br>' + fmtDur(b.activeSeconds) + ' · ' + fmtNum(b.clicks) + ' clicks' }));
+      renderStackedBarSvg("day-hourly-bar", hItems, 1, true);
+      renderDayTables();
+    }
+
+    function renderDayTables() {
+      const s = dayMap.get(selectedDay);
+      if (!s) return;
+      const apps = s.apps || [];
+      document.getElementById("day-apps-table").innerHTML = '<table><thead><tr><th>App</th><th>Category</th><th class="num">Opens</th><th class="num">Time</th><th class="num">Clicks</th></tr></thead><tbody>' +
+        (apps.map(a => '<tr class="clickable" data-app="' + esc(a.appName) + '"><td><b>' + esc(a.appName) + '</b>' + (a.notificationCount > 0 ? ' <span class="badge-cat">🔔' + a.notificationCount + '</span>' : '') + '</td><td><span class="badge-cat">' + esc(a.category || "Other") + '</span></td><td class="num">' + a.launchCount + '</td><td class="num">' + fmtDur(a.activeSeconds) + '</td><td class="num">' + fmtNum(a.clicks) + '</td></tr>').join("") || '<tr><td colspan="5">No apps</td></tr>') +
+        '</tbody></table>';
+
+      const chip = document.getElementById("appFilterChip");
+      if (appFilter) { chip.style.display = "inline-block"; chip.textContent = "App: " + appFilter + " ×"; }
+      else chip.style.display = "none";
+
+      const q = (document.getElementById("tabSearch").value || "").toLowerCase();
+      const wins = (s.windows || []).filter(w => (!appFilter || w.appName === appFilter) && (!q || w.title.toLowerCase().includes(q) || w.appName.toLowerCase().includes(q))).slice(0, 60);
+      document.getElementById("day-tabs-table").innerHTML = '<table><thead><tr><th>Screen / Browser Tab</th><th>App</th><th class="num">Focuses</th><th class="num">Active</th><th class="num">Clicks</th><th class="num">Keys</th></tr></thead><tbody>' +
+        (wins.map(w => '<tr><td>' + esc(w.title) + '</td><td>' + esc(w.appName) + '</td><td class="num">' + w.focusCount + '</td><td class="num">' + fmtDur(w.activeSeconds) + '</td><td class="num">' + fmtNum(w.clicks) + '</td><td class="num">' + fmtNum(w.keystrokes) + '</td></tr>').join("") || '<tr><td colspan="6">No matching tabs</td></tr>') +
+        '</tbody></table>';
+    }
+
+    function renderNotebook() {
+      const s = dayMap.get(selectedDay);
+      document.getElementById("nbDaySelect").value = selectedDay;
+      if (!notesDirty) document.getElementById("dayNotesInput").value = s ? (s.notes || "") : "";
+
+      const tm = DATA.timer || { running: false, elapsedSeconds: 0, task: "" };
+      document.getElementById("timerBig").textContent = fmtClock(tm.elapsedSeconds || 0);
+      document.getElementById("tmToggleBtn").textContent = tm.running ? "Stop & Log Timer" : "Start Timer";
+      document.getElementById("topTimerBtn").classList.toggle("on", !!tm.running);
+      document.getElementById("topTimerTxt").textContent = tm.running ? fmtClock(tm.elapsedSeconds) : "Start Focus";
+
+      const cEntries = (s && s.clockifyEntries ? s.clockifyEntries : []).slice().reverse();
+      document.getElementById("clockifyList").innerHTML = cEntries.map(c =>
+        '<div class="row-item"><span><b>' + esc(c.task) + '</b> <span class="badge-cat">' + esc(c.project) + '</span></span><span class="mono">' + fmtDur(c.seconds) + '</span></div>'
+      ).join("") || '<div class="card-sub">No focus timer logs yet.</div>';
+
+      const offEntries = (s && s.offlineEntries ? s.offlineEntries : []).slice().reverse();
+      document.getElementById("offlineList").innerHTML = offEntries.map(o =>
+        '<div class="row-item"><span><b>' + esc(o.title) + '</b> <span class="badge-cat">' + esc(o.category) + '</span></span><span><b>' + o.minutes + 'm</b> <button class="ctl danger" style="padding:2px 7px;margin-left:6px;" onclick="delOffline(\'' + o.id + '\')">×</button></span></div>'
+      ).join("") || '<div class="card-sub">No offline entries logged for ' + selectedDay + '.</div>';
+
+      const alerts = DATA.unreadAlerts || [];
+      document.getElementById("unreadList").innerHTML = alerts.map(a =>
+        '<div class="row-item" style="border-color:rgba(251,191,36,0.45);"><span>🔔 <b>' + esc(a.app) + '</b> · ' + a.count + ' unchecked</span><span class="mono">' + fmtTime(a.firstDetected) + '</span></div>'
       ).join("");
-      document.getElementById("daily-timeline-table").innerHTML = '<table><thead><tr><th>Start</th><th>End</th><th class="num">Duration</th><th>Activity</th><th>Tab / Window</th><th class="num">Clicks</th></tr></thead><tbody>' + tlRows + '</tbody></table>';
-    }
 
-    function renderMonthly() {
-      const [y, m] = selectedMonth.split("-").map(Number);
-      const daysInMonth = new Date(y, m, 0).getDate();
-      const monthDays = [], barItems = [];
-      let totAct = 0, totExt = 0, totIdle = 0, totClicks = 0, totKeys = 0, activeDays = 0, bestStreak = 0, run = 0;
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const ymd = selectedMonth + "-" + pad2(d);
-        const s = dayMap.get(ymd);
-        if (s) {
-          monthDays.push(s); totAct += s.activeSeconds || 0; totExt += s.extraSeconds || 0;
-          totIdle += s.idleSeconds || 0; totClicks += s.totalClicks || 0; totKeys += s.totalKeystrokes || 0;
-          if ((s.activeSeconds || 0) >= 60) { activeDays++; run++; if (run > bestStreak) bestStreak = run; } else run = 0;
-          barItems.push({ label: pad2(d), active: s.activeSeconds, tip: '<b>' + ymd + '</b><br>' + fmtDur(s.activeSeconds) });
-        } else {
-          run = 0; barItems.push({ label: pad2(d), active: 0, tip: '<b>' + ymd + '</b><br>No activity' });
-        }
-      }
-      document.getElementById("monthly-meta").textContent = MONTHS[m - 1] + " " + y + " · " + activeDays + " active days";
-      renderKpis("monthly-kpis", [
-        { label: "Total Active", value: fmtDur(totAct), subL: "Avg " + fmtDur(activeDays ? totAct / activeDays : 0) + "/day", subR: activeDays + " days", cls: "accent" },
-        { label: "Extra Time", value: totExt > 0 ? "+" + fmtDur(totExt) : "0m", subL: "Above " + DATA.goalHours + "h goal", subR: "Idle " + fmtDur(totIdle), cls: totExt > 0 ? "extra" : "" },
-        { label: "Best Streak", value: bestStreak + (bestStreak === 1 ? " day" : " days"), subL: "In " + MONTHS_SHORT[m - 1], subR: activeDays + " tracked" },
-        { label: "Clicks & Keys", value: fmtNum(totClicks), subL: fmtNum(totKeys) + " keys", subR: "Total input" }
-      ]);
-      renderStackedBarSvg("monthly-bar", barItems, DATA.goalHours, false);
-      renderCalendar("monthly-cal", selectedMonth);
-
-      const rows = monthDays.slice().reverse().map(s => {
-        const dow = DAYS_SHORT[parseYMD(s.date).getDay()];
-        const extCell = s.extraSeconds > 0 ? '<span class="badge badge-extra">+' + fmtDur(s.extraSeconds) + '</span>' : '—';
-        return '<tr data-day="' + s.date + '" style="cursor:pointer;"><td><b>' + s.date + '</b></td><td>' + dow + '</td><td>' + fmtTime(s.bootTime) + '</td><td>' + (s.shutdownTime ? fmtTime(s.shutdownTime) : fmtTime(s.lastSeen)) + '</td><td class="num"><b>' + fmtDur(s.activeSeconds) + '</b></td><td class="num">' + extCell + '</td><td class="num">' + fmtDur(s.idleSeconds) + '</td><td class="num">' + fmtNum(s.totalAppSwitches) + '</td><td class="num">' + fmtNum(s.totalClicks) + '</td><td>' + esc(s.topApp) + '</td></tr>';
-      }).join("");
-      document.getElementById("monthly-table").innerHTML = '<table><thead><tr><th>Date</th><th>Day</th><th>Boot</th><th>Last</th><th class="num">Active</th><th class="num">Extra</th><th class="num">Idle</th><th class="num">Switches</th><th class="num">Clicks</th><th>Top App</th></tr></thead><tbody>' + (rows || '<tr><td colspan="10">No logs</td></tr>') + '</tbody></table>';
-    }
-
-    function renderExplorer() {
-      const q = (document.getElementById("expSearch").value || "").toLowerCase();
-      let scopedDays = expScope === "ALL" ? DATA.days : (expScope.length === 7 ? DATA.days.filter(d => d.date.startsWith(expScope)) : DATA.days.filter(d => d.date === expScope));
-      const apps = aggregateApps(scopedDays).filter(a => !q || a.appName.toLowerCase().includes(q));
-      const totalSec = Math.max(1, scopedDays.reduce((a, d) => a + (d.activeSeconds || 0), 0));
-      document.getElementById("exp-apps-table").innerHTML = '<table><thead><tr><th>App</th><th class="num">Opens</th><th class="num">Switches</th><th class="num">Active</th><th class="num">Share</th><th class="num">Clicks</th><th class="num">Keys</th></tr></thead><tbody>' +
-        (apps.map(a => '<tr><td><b>' + esc(a.appName) + '</b></td><td class="num">' + fmtNum(a.launchCount) + '</td><td class="num">' + fmtNum(a.focusCount) + '</td><td class="num">' + fmtDur(a.activeSeconds) + '</td><td class="num">' + ((a.activeSeconds / totalSec) * 100).toFixed(1) + '%</td><td class="num">' + fmtNum(a.clicks) + '</td><td class="num">' + fmtNum(a.keystrokes) + '</td></tr>').join("") || '<tr><td colspan="7">No matches</td></tr>') + '</tbody></table>';
-
-      const winMap = new Map();
-      scopedDays.forEach(s => (s.windows || []).forEach(w => {
-        const k = w.appName + "\t" + w.title;
-        let g = winMap.get(k);
-        if (!g) { g = { appName: w.appName, title: w.title, focusCount: 0, activeSeconds: 0, clicks: 0, keystrokes: 0 }; winMap.set(k, g); }
-        g.focusCount += w.focusCount || 0; g.activeSeconds += w.activeSeconds || 0; g.clicks += w.clicks || 0; g.keystrokes += w.keystrokes || 0;
-      }));
-      const wins = Array.from(winMap.values()).filter(w => !q || w.title.toLowerCase().includes(q) || w.appName.toLowerCase().includes(q)).sort((a, b) => b.activeSeconds - a.activeSeconds).slice(0, 100);
-      document.getElementById("exp-tabs-table").innerHTML = '<table><thead><tr><th>Tab / Window</th><th>App</th><th class="num">Focuses</th><th class="num">Active</th><th class="num">Clicks</th><th class="num">Keys</th></tr></thead><tbody>' +
-        (wins.map(w => '<tr><td>' + esc(w.title) + '</td><td>' + esc(w.appName) + '</td><td class="num">' + fmtNum(w.focusCount) + '</td><td class="num">' + fmtDur(w.activeSeconds) + '</td><td class="num">' + fmtNum(w.clicks) + '</td><td class="num">' + fmtNum(w.keystrokes) + '</td></tr>').join("") || '<tr><td colspan="6">No matches</td></tr>') + '</tbody></table>';
+      const mts = (DATA.meetings || []).slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      document.getElementById("meetingList").innerHTML = mts.map(m =>
+        '<div class="row-item"><span style="' + (m.done ? 'text-decoration:line-through;opacity:0.55;' : '') + '"><input type="checkbox" ' + (m.done ? 'checked' : '') + ' onchange="toggleMeeting(\'' + m.id + '\')" /> <b>' + esc(m.date.slice(5)) + ' ' + esc(m.time) + '</b> · ' + esc(m.title) + ' <span class="badge-cat">' + esc(m.app) + '</span></span><button class="ctl danger" style="padding:2px 7px;" onclick="delMeeting(\'' + m.id + '\')">×</button></div>'
+      ).join("") || '<div class="card-sub">No scheduled meetings.</div>';
     }
 
     function populateSettingsForm() {
@@ -775,18 +819,20 @@
       settingsLoaded = true;
       document.getElementById("cfgGoal").value = DATA.config.dailyGoalHours;
       document.getElementById("cfgIdle").value = DATA.config.idleThresholdSeconds;
-      document.getElementById("cfgTheme").value = DATA.config.heatmapTheme || "purple-pulse";
+      document.getElementById("cfgLead").value = DATA.config.meetingLeadMinutes || 10;
+      document.getElementById("cfgUnread").value = DATA.config.unreadAlertMinutes || 5;
+      document.getElementById("cfgTheme").value = DATA.config.heatmapTheme || "anime-gear5";
       document.getElementById("cfgVault").value = DATA.config.obsidianVaultPath || "";
       document.getElementById("cfgClicks").checked = !!DATA.config.trackClicks;
       document.getElementById("cfgKeys").checked = !!DATA.config.trackKeyCount;
+      document.getElementById("cfgMtRem").checked = DATA.config.enableMeetingReminders !== false;
+      document.getElementById("cfgUnreadRem").checked = DATA.config.enableUnreadAlerts !== false;
       document.getElementById("cfgAutostart").checked = !!DATA.config.startWithWindows;
     }
 
     function renderActiveTab() {
-      if (activeTab === "overview") renderOverview();
-      if (activeTab === "daily") renderDaily();
-      if (activeTab === "monthly") renderMonthly();
-      if (activeTab === "explorer") renderExplorer();
+      if (activeTab === "home") renderHome();
+      if (activeTab === "notebook") renderNotebook();
       if (activeTab === "settings") populateSettingsForm();
     }
 
@@ -797,31 +843,19 @@
       renderActiveTab();
     }
 
-    function openDay(ymd) {
-      if (!dayMap.has(ymd)) return;
-      selectedDay = ymd;
-      switchTab("daily");
-    }
-
     function populateSelectors() {
-      const daySel = document.getElementById("daySelect");
-      daySel.innerHTML = "";
-      allDates.slice().reverse().forEach(d => { const o = document.createElement("option"); o.value = d; o.textContent = d; daySel.appendChild(o); });
-      if (!dayMap.has(selectedDay) && allDates.length) selectedDay = allDates[allDates.length - 1];
-      daySel.value = selectedDay;
-
+      ["daySelect", "nbDaySelect"].forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = "";
+        allDates.slice().reverse().forEach(d => { const o = document.createElement("option"); o.value = d; o.textContent = d; sel.appendChild(o); });
+        if (!dayMap.has(selectedDay) && allDates.length) selectedDay = allDates[allDates.length - 1];
+        sel.value = selectedDay;
+      });
       const mSel = document.getElementById("monthSelect");
       mSel.innerHTML = "";
       allMonths.forEach(m => { const o = document.createElement("option"); o.value = m; o.textContent = m; mSel.appendChild(o); });
       if (!allMonths.includes(selectedMonth) && allMonths.length) selectedMonth = allMonths[0];
       mSel.value = selectedMonth;
-
-      const scopeSel = document.getElementById("expScopeSelect");
-      scopeSel.innerHTML = '<option value="ALL">All Time</option>' +
-        allMonths.map(m => '<option value="' + m + '">Month: ' + m + '</option>').join("") +
-        allDates.slice().reverse().map(d => '<option value="' + d + '">Day: ' + d + '</option>').join("");
-      if (!expScope) expScope = selectedDay;
-      scopeSel.value = expScope;
     }
 
     async function fetchLiveData() {
@@ -839,49 +873,91 @@
         badge.className = "badge " + (DATA.paused ? "badge-warn" : "badge-ok");
         document.getElementById("liveTxt").textContent = (DATA.paused ? "Paused · " : "Live · ") + DATA.generatedAt.slice(11);
         document.getElementById("pauseBtn").textContent = DATA.paused ? "Resume" : "Pause";
-
         populateSelectors();
         renderActiveTab();
-      } catch (err) {
-        console.error(err);
-      }
+      } catch (err) { console.error(err); }
     }
+
+    window.delOffline = async id => { await postJson("/api/offline/delete", { date: selectedDay, id }); fetchLiveData(); };
+    window.delMeeting = async id => { await postJson("/api/meetings/delete", { id }); fetchLiveData(); };
+    window.toggleMeeting = async id => { await postJson("/api/meetings/toggle", { id }); fetchLiveData(); };
 
     document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
     document.getElementById("modeToggle").addEventListener("click", () => document.body.classList.toggle("light"));
     document.getElementById("refreshBtn").addEventListener("click", fetchLiveData);
-    document.getElementById("pauseBtn").addEventListener("click", async () => { await fetch("/api/pause", { method: "POST" }); fetchLiveData(); });
-    document.getElementById("daySelect").addEventListener("change", e => { selectedDay = e.target.value; renderDaily(); });
-    document.getElementById("prevDayBtn").addEventListener("click", () => { const i = allDates.indexOf(selectedDay); if (i > 0) { selectedDay = allDates[i - 1]; renderDaily(); } });
-    document.getElementById("nextDayBtn").addEventListener("click", () => { const i = allDates.indexOf(selectedDay); if (i >= 0 && i < allDates.length - 1) { selectedDay = allDates[i + 1]; renderDaily(); } });
-    document.getElementById("monthSelect").addEventListener("change", e => { selectedMonth = e.target.value; renderMonthly(); });
-    document.getElementById("expScopeSelect").addEventListener("change", e => { expScope = e.target.value; renderExplorer(); });
-    document.getElementById("expSearch").addEventListener("input", renderExplorer);
+    document.getElementById("pauseBtn").addEventListener("click", async () => { await postJson("/api/pause"); fetchLiveData(); });
+    document.getElementById("daySelect").addEventListener("change", e => { selectedDay = e.target.value; notesDirty = false; renderHome(); });
+    document.getElementById("nbDaySelect").addEventListener("change", e => { selectedDay = e.target.value; notesDirty = false; renderNotebook(); });
+    document.getElementById("prevDayBtn").addEventListener("click", () => { const i = allDates.indexOf(selectedDay); if (i > 0) { selectedDay = allDates[i - 1]; notesDirty = false; renderHome(); } });
+    document.getElementById("nextDayBtn").addEventListener("click", () => { const i = allDates.indexOf(selectedDay); if (i >= 0 && i < allDates.length - 1) { selectedDay = allDates[i + 1]; notesDirty = false; renderHome(); } });
+    document.getElementById("monthSelect").addEventListener("change", e => { selectedMonth = e.target.value; renderCalendar(selectedMonth); });
+    document.getElementById("tabSearch").addEventListener("input", renderDayTables);
+    document.getElementById("appFilterChip").addEventListener("click", () => { appFilter = ""; renderDayTables(); });
+    document.getElementById("dayNotesInput").addEventListener("input", () => { notesDirty = true; });
+
+    document.getElementById("saveNotesBtn").addEventListener("click", async () => {
+      await postJson("/api/notes", { date: selectedDay, notes: document.getElementById("dayNotesInput").value });
+      notesDirty = false;
+      document.getElementById("noteSaveStatus").textContent = "Saved";
+      fetchLiveData();
+    });
+
+    document.getElementById("addOfflineBtn").addEventListener("click", async () => {
+      await postJson("/api/offline", {
+        date: selectedDay,
+        title: document.getElementById("offTitle").value,
+        category: document.getElementById("offCat").value,
+        minutes: Number(document.getElementById("offMins").value) || 30
+      });
+      document.getElementById("offTitle").value = "";
+      fetchLiveData();
+    });
+
+    document.getElementById("addMeetingBtn").addEventListener("click", async () => {
+      await postJson("/api/meetings", {
+        date: selectedDay,
+        time: document.getElementById("mtTime").value,
+        title: document.getElementById("mtTitle").value,
+        app: document.getElementById("mtApp").value
+      });
+      document.getElementById("mtTitle").value = "";
+      fetchLiveData();
+    });
+
+    async function toggleTimer() {
+      if (DATA && DATA.timer && DATA.timer.running) await postJson("/api/timer/stop");
+      else await postJson("/api/timer/start", { task: document.getElementById("tmTask").value || "Focus Session", project: document.getElementById("tmProj").value || "Deep Work" });
+      fetchLiveData();
+    }
+    document.getElementById("tmToggleBtn").addEventListener("click", toggleTimer);
+    document.getElementById("topTimerBtn").addEventListener("click", toggleTimer);
 
     document.getElementById("saveCfgBtn").addEventListener("click", async () => {
-      const body = {
+      await postJson("/api/config", {
         dailyGoalHours: Number(document.getElementById("cfgGoal").value) || 4,
         idleThresholdSeconds: Number(document.getElementById("cfgIdle").value) || 180,
+        meetingLeadMinutes: Number(document.getElementById("cfgLead").value) || 10,
+        unreadAlertMinutes: Number(document.getElementById("cfgUnread").value) || 5,
         heatmapTheme: document.getElementById("cfgTheme").value,
         obsidianVaultPath: document.getElementById("cfgVault").value.trim(),
         trackClicks: document.getElementById("cfgClicks").checked,
         trackKeyCount: document.getElementById("cfgKeys").checked,
+        enableMeetingReminders: document.getElementById("cfgMtRem").checked,
+        enableUnreadAlerts: document.getElementById("cfgUnreadRem").checked,
         startWithWindows: document.getElementById("cfgAutostart").checked
-      };
-      await fetch("/api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      });
       document.getElementById("saveMsg").textContent = "Saved";
       settingsLoaded = false;
       fetchLiveData();
     });
 
     document.getElementById("syncObsBtn").addEventListener("click", async () => {
-      const res = await fetch("/api/obsidian", { method: "POST" });
-      const j = await res.json();
-      document.getElementById("saveMsg").textContent = "Exported " + (j.exportedDays || 0) + " day(s)";
+      const j = await postJson("/api/obsidian");
+      document.getElementById("saveMsg").textContent = "Synced " + (j.exportedDays || 0) + " days";
     });
 
     fetchLiveData();
-    setInterval(fetchLiveData, 5000);
+    setInterval(fetchLiveData, 4000);
   </script>
 </body>
 </html>

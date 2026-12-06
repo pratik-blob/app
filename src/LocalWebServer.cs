@@ -1,15 +1,18 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
+using System.Web.Script.Serialization;
 
 namespace WorklogDesktop
 {
     public sealed class LocalWebServer : IDisposable
     {
         private readonly TrackerEngine _engine;
+        private readonly JavaScriptSerializer _json;
         private TcpListener _listener;
         private Thread _thread;
         private volatile bool _running;
@@ -22,6 +25,7 @@ namespace WorklogDesktop
         {
             _engine = engine;
             _port = preferredPort;
+            _json = new JavaScriptSerializer();
         }
 
         public void Start()
@@ -87,14 +91,11 @@ namespace WorklogDesktop
                     int qIdx = path.IndexOf('?');
                     if (qIdx >= 0) path = path.Substring(0, qIdx);
 
-                    // Read remaining POST body if Content-Length exceeds first packet
                     int contentLength = 0;
                     foreach (string line in lines)
                     {
                         if (line.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase))
-                        {
                             int.TryParse(line.Substring(15).Trim(), out contentLength);
-                        }
                     }
                     if (contentLength > 0 && Encoding.UTF8.GetByteCount(body) < contentLength)
                     {
@@ -112,10 +113,30 @@ namespace WorklogDesktop
 
                     RouteRequest(stream, method, path, body);
                 }
-                catch
-                {
-                }
+                catch { }
             }
+        }
+
+        private Dictionary<string, object> ParseBody(string body)
+        {
+            if (string.IsNullOrWhiteSpace(body)) return new Dictionary<string, object>();
+            return _json.Deserialize<Dictionary<string, object>>(body) ?? new Dictionary<string, object>();
+        }
+
+        private static string GetStr(Dictionary<string, object> d, string key, string def)
+        {
+            object v;
+            return d.TryGetValue(key, out v) && v != null ? Convert.ToString(v) : def;
+        }
+
+        private static int GetInt(Dictionary<string, object> d, string key, int def)
+        {
+            object v;
+            if (d.TryGetValue(key, out v) && v != null)
+            {
+                try { return Convert.ToInt32(v); } catch { }
+            }
+            return def;
         }
 
         private void RouteRequest(NetworkStream stream, string method, string path, string body)
@@ -147,6 +168,71 @@ namespace WorklogDesktop
                 SendResponse(stream, "200 OK", "application/json; charset=utf-8", string.Format("{{\"paused\":{0}}}", paused ? "true" : "false"));
                 return;
             }
+            if (method == "POST" && path == "/api/notes")
+            {
+                var d = ParseBody(body);
+                _engine.SaveNotes(GetStr(d, "date", DateTime.Now.ToString("yyyy-MM-dd")), GetStr(d, "notes", ""));
+                SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
+                return;
+            }
+            if (method == "POST" && path == "/api/offline")
+            {
+                var d = ParseBody(body);
+                _engine.AddOfflineEntry(
+                    GetStr(d, "date", DateTime.Now.ToString("yyyy-MM-dd")),
+                    GetStr(d, "title", "Offline Work"),
+                    GetStr(d, "category", "Offline"),
+                    GetInt(d, "minutes", 30),
+                    GetStr(d, "note", ""));
+                SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
+                return;
+            }
+            if (method == "POST" && path == "/api/offline/delete")
+            {
+                var d = ParseBody(body);
+                _engine.DeleteOfflineEntry(GetStr(d, "date", DateTime.Now.ToString("yyyy-MM-dd")), GetStr(d, "id", ""));
+                SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
+                return;
+            }
+            if (method == "POST" && path == "/api/meetings")
+            {
+                var d = ParseBody(body);
+                _engine.AddMeeting(
+                    GetStr(d, "date", DateTime.Now.ToString("yyyy-MM-dd")),
+                    GetStr(d, "time", "16:00"),
+                    GetStr(d, "title", "Meeting"),
+                    GetStr(d, "app", "Microsoft Teams"),
+                    GetInt(d, "leadMinutes", 10));
+                SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
+                return;
+            }
+            if (method == "POST" && path == "/api/meetings/delete")
+            {
+                var d = ParseBody(body);
+                _engine.DeleteMeeting(GetStr(d, "id", ""));
+                SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
+                return;
+            }
+            if (method == "POST" && path == "/api/meetings/toggle")
+            {
+                var d = ParseBody(body);
+                _engine.ToggleMeetingDone(GetStr(d, "id", ""));
+                SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
+                return;
+            }
+            if (method == "POST" && path == "/api/timer/start")
+            {
+                var d = ParseBody(body);
+                _engine.StartTimer(GetStr(d, "task", "Focus Session"), GetStr(d, "project", "Deep Work"));
+                SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
+                return;
+            }
+            if (method == "POST" && path == "/api/timer/stop")
+            {
+                _engine.StopTimer();
+                SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
+                return;
+            }
             if (method == "POST" && path == "/api/obsidian")
             {
                 int count = _engine.SyncObsidianNow();
@@ -157,12 +243,7 @@ namespace WorklogDesktop
             {
                 string csv = _engine.BuildCsv();
                 byte[] bytes = Encoding.UTF8.GetBytes(csv);
-                string hdr = "HTTP/1.1 200 OK\r\n" +
-                             "Content-Type: text/csv; charset=utf-8\r\n" +
-                             "Content-Disposition: attachment; filename=\"worklog-export.csv\"\r\n" +
-                             "Cache-Control: no-store\r\n" +
-                             "Content-Length: " + bytes.Length + "\r\n" +
-                             "Connection: close\r\n\r\n";
+                string hdr = "HTTP/1.1 200 OK\r\nContent-Type: text/csv; charset=utf-8\r\nContent-Disposition: attachment; filename=\"worklog-export.csv\"\r\nCache-Control: no-store\r\nContent-Length: " + bytes.Length + "\r\nConnection: close\r\n\r\n";
                 byte[] hdrBytes = Encoding.ASCII.GetBytes(hdr);
                 stream.Write(hdrBytes, 0, hdrBytes.Length);
                 stream.Write(bytes, 0, bytes.Length);
@@ -174,11 +255,7 @@ namespace WorklogDesktop
         private static void SendResponse(NetworkStream stream, string status, string contentType, string content)
         {
             byte[] bytes = Encoding.UTF8.GetBytes(content ?? "");
-            string hdr = "HTTP/1.1 " + status + "\r\n" +
-                         "Content-Type: " + contentType + "\r\n" +
-                         "Cache-Control: no-store\r\n" +
-                         "Content-Length: " + bytes.Length + "\r\n" +
-                         "Connection: close\r\n\r\n";
+            string hdr = "HTTP/1.1 " + status + "\r\nContent-Type: " + contentType + "\r\nCache-Control: no-store\r\nContent-Length: " + bytes.Length + "\r\nConnection: close\r\n\r\n";
             byte[] hdrBytes = Encoding.ASCII.GetBytes(hdr);
             stream.Write(hdrBytes, 0, hdrBytes.Length);
             stream.Write(bytes, 0, bytes.Length);
@@ -187,11 +264,7 @@ namespace WorklogDesktop
         public void Dispose()
         {
             _running = false;
-            try
-            {
-                if (_listener != null) _listener.Stop();
-            }
-            catch { }
+            try { if (_listener != null) _listener.Stop(); } catch { }
         }
     }
 }

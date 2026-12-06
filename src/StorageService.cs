@@ -12,6 +12,7 @@ namespace WorklogDesktop
         public static readonly Encoding Utf8NoBom = new UTF8Encoding(false);
         private readonly string _dataDir;
         private readonly string _configPath;
+        private readonly string _meetingsPath;
         private readonly JavaScriptSerializer _json;
 
         public string DataDir { get { return _dataDir; } }
@@ -21,6 +22,7 @@ namespace WorklogDesktop
         {
             _dataDir = dataDir;
             _configPath = configPath;
+            _meetingsPath = Path.Combine(_dataDir, "meetings.json");
             _json = new JavaScriptSerializer();
             _json.MaxJsonLength = 64 * 1024 * 1024;
             EnsureDirs();
@@ -48,22 +50,24 @@ namespace WorklogDesktop
                 AppConfig parsed = _json.Deserialize<AppConfig>(raw);
                 if (parsed != null)
                 {
+                    AppConfig defaults = new AppConfig();
                     if (string.IsNullOrEmpty(parsed.dataDir)) parsed.dataDir = _dataDir;
                     if (parsed.pollIntervalMs < 500) parsed.pollIntervalMs = 1000;
                     if (parsed.idleThresholdSeconds < 30) parsed.idleThresholdSeconds = 180;
                     if (parsed.saveIntervalSeconds < 5) parsed.saveIntervalSeconds = 10;
                     if (parsed.dailyGoalHours <= 0) parsed.dailyGoalHours = 4.0;
-                    if (string.IsNullOrEmpty(parsed.heatmapTheme)) parsed.heatmapTheme = "github-green";
+                    if (parsed.meetingLeadMinutes <= 0) parsed.meetingLeadMinutes = 10;
+                    if (parsed.unreadAlertMinutes <= 0) parsed.unreadAlertMinutes = 5;
+                    if (string.IsNullOrEmpty(parsed.heatmapTheme)) parsed.heatmapTheme = "anime-gear5";
                     if (parsed.preferredPort <= 0) parsed.preferredPort = 48210;
-                    if (parsed.ignoredApps == null) parsed.ignoredApps = new List<string>();
-                    if (parsed.ignoredTitleKeywords == null) parsed.ignoredTitleKeywords = new List<string>();
-                    if (parsed.appAliases == null) parsed.appAliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    if (parsed.ignoredApps == null) parsed.ignoredApps = defaults.ignoredApps;
+                    if (parsed.ignoredTitleKeywords == null) parsed.ignoredTitleKeywords = defaults.ignoredTitleKeywords;
+                    if (parsed.appAliases == null) parsed.appAliases = defaults.appAliases;
+                    if (parsed.appCategories == null) parsed.appCategories = defaults.appCategories;
                     return parsed;
                 }
             }
-            catch
-            {
-            }
+            catch { }
             return cfg;
         }
 
@@ -75,9 +79,31 @@ namespace WorklogDesktop
                 if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
                 File.WriteAllText(_configPath, _json.Serialize(cfg), Utf8NoBom);
             }
+            catch { }
+        }
+
+        public List<MeetingItem> LoadMeetings()
+        {
+            if (!File.Exists(_meetingsPath)) return new List<MeetingItem>();
+            try
+            {
+                string raw = File.ReadAllText(_meetingsPath, Encoding.UTF8).TrimStart('\uFEFF');
+                List<MeetingItem> list = _json.Deserialize<List<MeetingItem>>(raw);
+                return list ?? new List<MeetingItem>();
+            }
             catch
             {
+                return new List<MeetingItem>();
             }
+        }
+
+        public void SaveMeetings(List<MeetingItem> list)
+        {
+            try
+            {
+                File.WriteAllText(_meetingsPath, _json.Serialize(list ?? new List<MeetingItem>()), Utf8NoBom);
+            }
+            catch { }
         }
 
         public string GetDailyPath(string dateStr)
@@ -102,9 +128,7 @@ namespace WorklogDesktop
                 payload["title"] = title ?? "";
                 File.AppendAllText(GetRawPath(dateStr), _json.Serialize(payload) + Environment.NewLine, Utf8NoBom);
             }
-            catch
-            {
-            }
+            catch { }
         }
 
         public void SaveDaily(DailySummary summary)
@@ -118,9 +142,7 @@ namespace WorklogDesktop
                 if (File.Exists(path)) File.Delete(path);
                 File.Move(tmp, path);
             }
-            catch
-            {
-            }
+            catch { }
         }
 
         public DailySummary LoadDaily(string dateStr)
@@ -130,7 +152,14 @@ namespace WorklogDesktop
             try
             {
                 string raw = File.ReadAllText(path, Encoding.UTF8).TrimStart('\uFEFF');
-                return _json.Deserialize<DailySummary>(raw);
+                DailySummary ds = _json.Deserialize<DailySummary>(raw);
+                if (ds != null)
+                {
+                    if (ds.offlineEntries == null) ds.offlineEntries = new List<OfflineEntry>();
+                    if (ds.clockifyEntries == null) ds.clockifyEntries = new List<ClockifyEntry>();
+                    if (ds.notes == null) ds.notes = "";
+                }
+                return ds;
             }
             catch
             {
@@ -152,12 +181,13 @@ namespace WorklogDesktop
                         DailySummary ds = _json.Deserialize<DailySummary>(raw);
                         if (ds != null && !string.IsNullOrEmpty(ds.date))
                         {
+                            if (ds.offlineEntries == null) ds.offlineEntries = new List<OfflineEntry>();
+                            if (ds.clockifyEntries == null) ds.clockifyEntries = new List<ClockifyEntry>();
+                            if (ds.notes == null) ds.notes = "";
                             map[ds.date] = ds;
                         }
                     }
-                    catch
-                    {
-                    }
+                    catch { }
                 }
             }
             if (liveToday != null && !string.IsNullOrEmpty(liveToday.date))
@@ -174,9 +204,7 @@ namespace WorklogDesktop
                 string line = string.Format("[{0}] {1}{2}", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), message, Environment.NewLine);
                 File.AppendAllText(Path.Combine(_dataDir, "desktop.log"), line, Utf8NoBom);
             }
-            catch
-            {
-            }
+            catch { }
         }
 
         public static StreakSummary ComputeStreaks(List<DailySummary> days, double goalHours, string todayStr)
@@ -188,8 +216,9 @@ namespace WorklogDesktop
 
             foreach (DailySummary d in days)
             {
-                if (d.activeSeconds >= 60) activeDates.Add(d.date);
-                if (d.activeSeconds >= goalSec) goalDates.Add(d.date);
+                int totalSec = d.activeSeconds + d.offlineSeconds;
+                if (totalSec >= 60) activeDates.Add(d.date);
+                if (totalSec >= goalSec) goalDates.Add(d.date);
             }
 
             result.activeDaysCount = activeDates.Count;
@@ -206,8 +235,7 @@ namespace WorklogDesktop
             List<string> sorted = new List<string>(dateSet);
             sorted.Sort(StringComparer.Ordinal);
 
-            int longest = 0;
-            int run = 0;
+            int longest = 0, run = 0;
             DateTime prev = DateTime.MinValue;
             foreach (string s in sorted)
             {
@@ -222,9 +250,7 @@ namespace WorklogDesktop
 
             DateTime refDate;
             if (!DateTime.TryParseExact(todayStr, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out refDate))
-            {
                 refDate = DateTime.Today;
-            }
 
             DateTime cursor = DateTime.MinValue;
             if (dateSet.Contains(refDate.ToString("yyyy-MM-dd"))) cursor = refDate;
@@ -243,31 +269,20 @@ namespace WorklogDesktop
         public static string BuildCsvExport(List<DailySummary> days, double goalHours)
         {
             StringBuilder sb = new StringBuilder();
-            sb.AppendLine("Date,BootTime,FirstSeen,LastSeen,ShutdownTime,ActiveSeconds,ExtraSeconds,IdleSeconds,TotalClicks,LeftClicks,RightClicks,MiddleClicks,Scrolls,Keystrokes,AppSwitches,TopApp");
+            sb.AppendLine("Date,BootTime,FirstSeen,LastSeen,ShutdownTime,ActiveSeconds,OfflineSeconds,TotalSeconds,ExtraSeconds,IdleSeconds,TotalClicks,Keystrokes,AppSwitches,TopApp,Notes");
             int goalSec = (int)Math.Round(goalHours * 3600.0);
             foreach (DailySummary d in days)
             {
                 int clicks = d.totalLeftClicks + d.totalRightClicks + d.totalMiddleClicks;
-                int extra = Math.Max(0, d.activeSeconds - goalSec);
+                int total = d.activeSeconds + d.offlineSeconds;
+                int extra = Math.Max(0, total - goalSec);
                 string topApp = GetTopAppName(d);
                 sb.AppendLine(string.Format(
-                    "{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10},{11},{12},{13},{14},\"{15}\"",
-                    d.date,
-                    d.bootTime ?? "",
-                    d.firstSeen ?? "",
-                    d.lastSeen ?? "",
-                    d.shutdownTime ?? "",
-                    d.activeSeconds,
-                    extra,
-                    d.idleSeconds,
-                    clicks,
-                    d.totalLeftClicks,
-                    d.totalRightClicks,
-                    d.totalMiddleClicks,
-                    d.totalScrolls,
-                    d.totalKeystrokes,
-                    d.totalAppSwitches,
-                    topApp.Replace("\"", "\"\"")
+                    "{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10},{11},{12},\"{13}\",\"{14}\"",
+                    d.date, d.bootTime ?? "", d.firstSeen ?? "", d.lastSeen ?? "", d.shutdownTime ?? "",
+                    d.activeSeconds, d.offlineSeconds, total, extra, d.idleSeconds,
+                    clicks, d.totalKeystrokes, d.totalAppSwitches,
+                    topApp.Replace("\"", "\"\""), (d.notes ?? "").Replace("\r", " ").Replace("\n", " ").Replace("\"", "\"\"")
                 ));
             }
             return sb.ToString();
@@ -280,11 +295,7 @@ namespace WorklogDesktop
             int bestSec = -1;
             foreach (AppStats a in d.apps.Values)
             {
-                if (a.activeSeconds > bestSec)
-                {
-                    bestSec = a.activeSeconds;
-                    best = a.appName;
-                }
+                if (a.activeSeconds > bestSec) { bestSec = a.activeSeconds; best = a.appName; }
             }
             return best;
         }
