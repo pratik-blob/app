@@ -1,5 +1,5 @@
 #define MyAppName "Worklog Desktop"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "pratik-blob"
 #define MyAppURL "https://github.com/pratik-blob/app"
 #define MyAppExeName "WorklogDesktop.exe"
@@ -14,6 +14,8 @@ AppSupportURL={#MyAppURL}
 DefaultDirName={localappdata}\WorklogDesktop
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
+SetupIconFile=..\src\app.ico
+UninstallDisplayIcon={app}\{#MyAppExeName}
 OutputDir=..\dist
 OutputBaseFilename=WorklogDesktop-Setup
 Compression=lzma2

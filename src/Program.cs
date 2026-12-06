@@ -7,6 +7,8 @@ namespace WorklogDesktop
 {
     internal static class Program
     {
+        public const string OpenSignalName = @"Local\WorklogDesktop_OpenUI";
+
         [STAThread]
         private static void Main(string[] args)
         {
@@ -48,7 +50,19 @@ namespace WorklogDesktop
             bool createdNew;
             using (Mutex mutex = new Mutex(true, @"Local\WorklogDesktop_SingleInstance", out createdNew))
             {
-                if (!createdNew) return;
+                if (!createdNew)
+                {
+                    // App already running in background: signal it to pop open the full Dashboard UI
+                    try
+                    {
+                        using (EventWaitHandle evt = EventWaitHandle.OpenExisting(OpenSignalName))
+                        {
+                            evt.Set();
+                        }
+                    }
+                    catch { }
+                    return;
+                }
 
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);

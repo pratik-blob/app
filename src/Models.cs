@@ -31,7 +31,7 @@ namespace WorklogDesktop
             trackClicks = true;
             trackKeyCount = true;
             startWithWindows = false;
-            heatmapTheme = "github-green";
+            heatmapTheme = "purple-pulse";
             preferredPort = 48210;
             ignoredApps = new List<string> { "LockApp", "ScreenClippingHost", "SearchHost", "ShellExperienceHost" };
             ignoredTitleKeywords = new List<string> { "InPrivate", "Incognito", "1Password", "Bitwarden", "KeePass" };

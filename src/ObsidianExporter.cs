@@ -12,11 +12,11 @@ namespace WorklogDesktop
 
         private static string[] GetPalette(string theme)
         {
+            if (string.Equals(theme, "github-green", StringComparison.OrdinalIgnoreCase))
+                return new[] { "#18181b", "#0e4429", "#006d32", "#26a641", "#39d353" };
             if (string.Equals(theme, "ocean-blue", StringComparison.OrdinalIgnoreCase))
-                return new[] { "#161b22", "#0a3069", "#0969da", "#218bff", "#79c0ff" };
-            if (string.Equals(theme, "amber-fire", StringComparison.OrdinalIgnoreCase))
-                return new[] { "#161b22", "#4a2500", "#9a4d00", "#d97706", "#fbbf24" };
-            return new[] { "#161b22", "#0e4429", "#006d32", "#26a641", "#39d353" };
+                return new[] { "#18181b", "#0c4a6e", "#0369a1", "#0284c7", "#38bdf8" };
+            return new[] { "#18181b", "#3b1d6e", "#5b21b6", "#7c3aed", "#a855f7" };
         }
 
         public static int ExportVault(string vaultPath, List<DailySummary> days, AppConfig cfg)

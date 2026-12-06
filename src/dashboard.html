@@ -3,132 +3,264 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Worklog Desktop — Activity, Streaks &amp; Extra Time</title>
+  <title>Worklog — Activity &amp; Streak Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%23581c87'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Segoe UI,Arial,sans-serif' font-weight='800' font-size='38'%3EP%3C/text%3E%3Ccircle cx='49' cy='49' r='5' fill='%2334d399'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #0d1117;
-      --surface: #161b22;
-      --surface-2: #1c2128;
-      --border: #30363d;
-      --text: #f0f6fc;
-      --muted: #8b949e;
-      --accent: #39d353;
-      --accent-2: #58a6ff;
+      --bg: #09090b;
+      --surface: rgba(18, 18, 23, 0.88);
+      --surface-solid: #121217;
+      --surface-2: rgba(39, 39, 42, 0.55);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(167, 139, 250, 0.4);
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #a855f7;
+      --accent-2: #7c3aed;
+      --accent-soft: rgba(168, 85, 247, 0.14);
       --extra: #f59e0b;
-      --l0: #161b22;
-      --l1: #0e4429;
-      --l2: #006d32;
-      --l3: #26a641;
-      --l4: #39d353;
+      --ok: #34d399;
+      --danger: #f87171;
+      --l0: #18181b;
+      --l1: #3b1d6e;
+      --l2: #5b21b6;
+      --l3: #7c3aed;
+      --l4: #a855f7;
     }
     body.light {
-      --bg: #f6f8fa;
-      --surface: #ffffff;
-      --surface-2: #f3f4f6;
-      --border: #d0d7de;
-      --text: #1f2328;
-      --muted: #656d76;
-      --l0: #ebedf0;
-      --l1: #9be9a8;
-      --l2: #40c463;
-      --l3: #30a14e;
-      --l4: #216e39;
+      --bg: #fafafa;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --surface-2: #f4f4f5;
+      --border: #e4e4e7;
+      --border-hover: rgba(124, 58, 237, 0.45);
+      --text: #09090b;
+      --muted: #71717a;
+      --l0: #f4f4f5;
+      --l1: #ddd6fe;
+      --l2: #c4b5fd;
+      --l3: #8b5cf6;
+      --l4: #6d28d9;
     }
-    body.theme-ocean { --l1: #0a3069; --l2: #0969da; --l3: #218bff; --l4: #79c0ff; --accent: #58a6ff; }
-    body.theme-amber { --l1: #4a2500; --l2: #9a4d00; --l3: #d97706; --l4: #fbbf24; --accent: #fbbf24; }
+    body.theme-green { --l1: #0e4429; --l2: #006d32; --l3: #26a641; --l4: #39d353; --accent: #39d353; --accent-2: #26a641; }
+    body.theme-ocean { --l1: #0c4a6e; --l2: #0369a1; --l3: #0284c7; --l4: #38bdf8; --accent: #38bdf8; --accent-2: #0284c7; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; line-height: 1.45; }
-    .topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
-    .brand-dot { width: 12px; height: 12px; border-radius: 3px; background: var(--accent); display: inline-block; }
-    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab-btn { background: transparent; color: var(--muted); border: 1px solid transparent; padding: 7px 13px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .tab-btn:hover { color: var(--text); background: var(--surface-2); }
-    .tab-btn.active { color: var(--text); background: var(--surface-2); border-color: var(--border); }
-    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    select, input[type="search"], input[type="text"], input[type="number"], button.ctl {
-      background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 6px 10px; font-size: 12px;
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -12%, rgba(139, 92, 246, 0.22), transparent 70%),
+        radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
     }
+    body.light {
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -12%, rgba(139, 92, 246, 0.10), transparent 70%),
+        radial-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      background: rgba(9, 9, 11, 0.78);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    body.light .topbar { background: rgba(250, 250, 250, 0.84); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -0.2px; }
+    .p-logo {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: linear-gradient(135deg, #8b5cf6 0%, #581c87 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 15px; color: #fff; position: relative;
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+    }
+    .p-dot {
+      position: absolute; right: 3px; bottom: 3px; width: 5px; height: 5px;
+      border-radius: 999px; background: #34d399;
+    }
+    .nav-rail {
+      display: inline-flex;
+      gap: 3px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 6px 13px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--text);
+      background: var(--surface-solid);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    select, input[type="search"], input[type="text"], input[type="number"], button.ctl {
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    button.ctl:hover, select:hover { border-color: var(--border-hover); }
     button.ctl, select { cursor: pointer; }
-    button.ctl.primary { background: #238636; border-color: #2ea043; color: #fff; font-weight: 600; }
+    button.ctl.primary {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      border-color: rgba(196, 181, 253, 0.35);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.ctl.primary:hover { filter: brightness(1.08); }
     input[type="search"] { min-width: 210px; }
-    .container { max-width: 1240px; margin: 0 auto; padding: 20px 24px 48px; }
+    .container { max-width: 1220px; margin: 0 auto; padding: 20px 24px 44px; }
     .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 20px; }
-    .card, .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 18px; }
-    .kpi-card { margin-bottom: 0; padding: 14px 16px; }
-    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 24px; font-weight: 700; margin-top: 4px; }
-    .kpi-val.accent { color: var(--accent); }
+    .tab-pane.active { display: block; animation: fadeIn 0.16s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .card, .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: border-color 0.18s ease;
+    }
+    .kpi-card { margin-bottom: 0; padding: 15px 17px; }
+    .kpi-card:hover { border-color: var(--border-hover); }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.65px; color: var(--muted); font-weight: 600; }
+    .kpi-icon { width: 15px; height: 15px; color: var(--accent); opacity: 0.9; }
+    .kpi-val { font-size: 26px; font-weight: 700; margin-top: 6px; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+    .kpi-val.accent { background: linear-gradient(90deg, #c084fc, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .kpi-val.extra { color: var(--extra); }
-    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .prog-track { height: 6px; border-radius: 999px; background: var(--border); margin-top: 8px; overflow: hidden; }
-    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--l2), var(--l4)); border-radius: 999px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; display: flex; justify-content: space-between; gap: 6px; }
+    .prog-track { height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); margin-top: 10px; overflow: hidden; }
+    body.light .prog-track { background: #e4e4e7; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent-2), var(--accent)); border-radius: 999px; transition: width 0.3s ease; }
+
     .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-    .card-title { font-size: 15px; font-weight: 700; margin: 0; }
+    .card-title { font-size: 14px; font-weight: 700; margin: 0; letter-spacing: -0.1px; }
     .card-sub { font-size: 12px; color: var(--muted); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
     .heatmap-scroll { overflow-x: auto; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
     .cal-hdr { text-align: center; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; padding-bottom: 4px; }
-    .cal-tile { min-height: 70px; border-radius: 8px; padding: 8px; border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
-    .cal-tile:hover { transform: translateY(-2px); border-color: var(--text); }
+    .cal-tile {
+      min-height: 66px; border-radius: 10px; padding: 8px 9px;
+      border: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .cal-tile:hover { transform: translateY(-2px); border-color: var(--accent); }
     .cal-tile.l0 { background: var(--l0); color: var(--muted); }
     .cal-tile.l1 { background: var(--l1); color: var(--text); }
     .cal-tile.l2 { background: var(--l2); color: #fff; }
     .cal-tile.l3 { background: var(--l3); color: #fff; }
-    .cal-tile.l4 { background: var(--l4); color: #fff; }
-    .cal-top { display: flex; justify-content: space-between; font-weight: 700; font-size: 13px; }
-    .cal-hrs { font-size: 13px; font-weight: 700; margin-top: 2px; }
-    .cal-extra { font-size: 10px; opacity: 0.92; }
-    .strip { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
-    .pill { width: 26px; height: 26px; border-radius: 5px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid rgba(255,255,255,0.08); }
+    .cal-tile.l4 { background: var(--l4); color: #fff; box-shadow: 0 0 14px rgba(168, 85, 247, 0.28); }
+    .cal-top { display: flex; justify-content: space-between; font-weight: 700; font-size: 12.5px; }
+    .cal-hrs { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .cal-extra { font-size: 10px; opacity: 0.88; }
+
+    .strip { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .pill {
+      width: 24px; height: 24px; border-radius: 6px; font-size: 10.5px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      border: 1px solid var(--border);
+    }
     .pill.l0 { background: var(--l0); color: var(--muted); }
     .pill.l1 { background: var(--l1); color: #fff; }
     .pill.l2 { background: var(--l2); color: #fff; }
     .pill.l3 { background: var(--l3); color: #fff; }
     .pill.l4 { background: var(--l4); color: #fff; }
+
     .donut-wrap { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
-    .legend-list { flex: 1 1 240px; display: flex; flex-direction: column; gap: 8px; }
-    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+    .legend-list { flex: 1 1 220px; display: flex; flex-direction: column; gap: 8px; }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; }
     .legend-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .swatch { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
-    .timeline-bar { display: flex; height: 26px; border-radius: 8px; overflow: hidden; background: var(--bg); border: 1px solid var(--border); margin-bottom: 12px; }
+    .swatch { width: 9px; height: 9px; border-radius: 3px; flex: 0 0 auto; }
+
+    .timeline-bar { display: flex; height: 24px; border-radius: 8px; overflow: hidden; background: var(--bg); border: 1px solid var(--border); margin-bottom: 12px; }
     .tl-seg { height: 100%; min-width: 2px; cursor: pointer; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 600; }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     tr:hover td { background: var(--surface-2); }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-    .badge-extra { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
-    .badge-ok { background: rgba(57, 211, 83, 0.16); color: #39d353; }
-    .badge-warn { background: rgba(248, 81, 73, 0.18); color: #f85149; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    .field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
-    .field label { color: var(--muted); font-size: 12px; font-weight: 600; }
-    .tooltip { position: fixed; pointer-events: none; z-index: 100; background: #1c2128; color: #f0f6fc; border: 1px solid #444c56; border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); display: none; max-width: 280px; }
+
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .badge-ok { background: rgba(52, 211, 153, 0.14); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.25); }
+    .badge-warn { background: rgba(248, 113, 113, 0.16); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.25); }
+    .badge-extra { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .pulse-dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; }
+    .field label { color: var(--muted); font-size: 11.5px; font-weight: 600; }
+    .tooltip {
+      position: fixed; pointer-events: none; z-index: 100;
+      background: rgba(18, 18, 23, 0.96); backdrop-filter: blur(8px);
+      color: #fafafa; border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 9px; padding: 8px 11px; font-size: 12px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.55); display: none; max-width: 260px;
+    }
     .bar-hover:hover { opacity: 0.85; cursor: pointer; }
   </style>
 </head>
 <body>
   <div class="topbar">
     <div class="brand">
-      <span class="brand-dot"></span>
-      <span>Worklog Desktop</span>
-      <span id="liveBadge" class="badge badge-ok">Loading...</span>
+      <span class="p-logo">P<span class="p-dot"></span></span>
+      <span>Worklog</span>
+      <span id="liveBadge" class="badge badge-ok"><span class="pulse-dot"></span><span id="liveTxt">Live</span></span>
     </div>
-    <div class="nav-tabs">
-      <button class="tab-btn active" data-tab="overview">Overview &amp; Heatmap</button>
-      <button class="tab-btn" data-tab="daily">Daily &amp; Boot Timeline</button>
-      <button class="tab-btn" data-tab="monthly">Monthly &amp; Extra Time</button>
+    <div class="nav-rail">
+      <button class="tab-btn active" data-tab="overview">Overview</button>
+      <button class="tab-btn" data-tab="daily">Daily</button>
+      <button class="tab-btn" data-tab="monthly">Monthly</button>
       <button class="tab-btn" data-tab="explorer">Apps &amp; Tabs</button>
-      <button class="tab-btn" data-tab="settings">Settings &amp; Export</button>
+      <button class="tab-btn" data-tab="settings">Settings</button>
     </div>
     <div class="controls">
       <button class="ctl" id="pauseBtn">Pause</button>
-      <button class="ctl" id="modeToggle">Light / Dark</button>
+      <button class="ctl" id="modeToggle">Theme</button>
       <button class="ctl" id="refreshBtn">Refresh</button>
     </div>
   </div>
@@ -136,19 +268,20 @@
   <div class="container">
     <div id="tab-overview" class="tab-pane active">
       <div id="ov-kpis" class="kpi-grid"></div>
+
       <div class="card">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Contribution Heatmap (Last 52 Weeks)</h2>
+            <h2 class="card-title">52-Week Activity</h2>
             <div class="card-sub" id="gh-sub"></div>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);">
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);">
             Less
-            <span class="pill l0" style="width:12px;height:12px;cursor:default;"></span>
-            <span class="pill l1" style="width:12px;height:12px;cursor:default;"></span>
-            <span class="pill l2" style="width:12px;height:12px;cursor:default;"></span>
-            <span class="pill l3" style="width:12px;height:12px;cursor:default;"></span>
-            <span class="pill l4" style="width:12px;height:12px;cursor:default;"></span>
+            <span class="pill l0" style="width:11px;height:11px;cursor:default;"></span>
+            <span class="pill l1" style="width:11px;height:11px;cursor:default;"></span>
+            <span class="pill l2" style="width:11px;height:11px;cursor:default;"></span>
+            <span class="pill l3" style="width:11px;height:11px;cursor:default;"></span>
+            <span class="pill l4" style="width:11px;height:11px;cursor:default;"></span>
             More
           </div>
         </div>
@@ -158,19 +291,15 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-head">
-            <div>
-              <h2 class="card-title">Last 14 Days — Active vs Extra Time</h2>
-              <div class="card-sub">Green: within goal · Amber: extra / overtime beyond goal</div>
-            </div>
+            <h2 class="card-title">14-Day Trend</h2>
+            <span class="card-sub">Purple: goal · Amber: extra</span>
           </div>
           <div id="ov-bar"></div>
         </div>
         <div class="card">
           <div class="card-head">
-            <div>
-              <h2 class="card-title">All-Time Application Share</h2>
-              <div class="card-sub">Time spent across all tracked days</div>
-            </div>
+            <h2 class="card-title">App Share</h2>
+            <span class="card-sub" id="ov-app-sub">All-time</span>
           </div>
           <div id="ov-donut"></div>
         </div>
@@ -178,8 +307,8 @@
 
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title" id="ov-cal-title">This Month — Streaks &amp; Daily Colors</h2>
-          <div class="card-sub">Click any day tile to open its full Boot-to-Shutdown timeline</div>
+          <h2 class="card-title" id="ov-cal-title">This Month</h2>
+          <span class="card-sub">Click any day for details</span>
         </div>
         <div id="ov-cal"></div>
       </div>
@@ -188,34 +317,25 @@
     <div id="tab-daily" class="tab-pane">
       <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <div style="display:flex;align-items:center;gap:8px;">
-          <button class="ctl" id="prevDayBtn">← Prev</button>
+          <button class="ctl" id="prevDayBtn">←</button>
           <select id="daySelect"></select>
-          <button class="ctl" id="nextDayBtn">Next →</button>
+          <button class="ctl" id="nextDayBtn">→</button>
         </div>
         <div id="daily-session-meta" class="card-sub"></div>
       </div>
       <div id="daily-kpis" class="kpi-grid"></div>
       <div class="grid-2">
         <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">24-Hour Activity Graph</h2>
-            <div class="card-sub">Active minutes per hour (00:00 → 23:00)</div>
-          </div>
+          <div class="card-head"><h2 class="card-title">Hourly Activity</h2><span class="card-sub">00:00 → 23:00</span></div>
           <div id="daily-hourly-bar"></div>
         </div>
         <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">App Breakdown</h2>
-            <div class="card-sub">Share of active day</div>
-          </div>
+          <div class="card-head"><h2 class="card-title">Day Apps</h2><span class="card-sub">Active split</span></div>
           <div id="daily-donut"></div>
         </div>
       </div>
       <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">Boot-to-Shutdown Visual Timeline</h2>
-          <div class="card-sub">Proportional blocks from laptop boot / start until shutdown</div>
-        </div>
+        <div class="card-head"><h2 class="card-title">Boot-to-Shutdown Timeline</h2><span class="card-sub">Session blocks</span></div>
         <div id="daily-timeline-bar"></div>
         <div id="daily-timeline-table" style="max-height:360px;overflow:auto;"></div>
       </div>
@@ -223,48 +343,36 @@
 
     <div id="tab-monthly" class="tab-pane">
       <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <strong style="font-size:14px;">Select Month:</strong>
-          <select id="monthSelect"></select>
-        </div>
+        <select id="monthSelect"></select>
         <div id="monthly-meta" class="card-sub"></div>
       </div>
       <div id="monthly-kpis" class="kpi-grid"></div>
       <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">Monthly Daily Hours &amp; Extra Time Graph</h2>
-          <div class="card-sub">Dashed line = daily goal · Amber top = extra time</div>
-        </div>
+        <div class="card-head"><h2 class="card-title">Monthly Hours &amp; Extra Time</h2><span class="card-sub">Dashed line = daily goal</span></div>
         <div id="monthly-bar"></div>
       </div>
       <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">Monthly Streak Calendar</h2>
-          <div class="card-sub">Color intensity by active hours + goal flames 🔥</div>
-        </div>
+        <div class="card-head"><h2 class="card-title">Streak Calendar</h2><span class="card-sub">🔥 Goal met</span></div>
         <div id="monthly-cal"></div>
       </div>
       <div class="card">
-        <div class="card-head"><h2 class="card-title">Monthly Daily Log</h2></div>
+        <div class="card-head"><h2 class="card-title">Daily History</h2></div>
         <div id="monthly-table" style="overflow-x:auto;"></div>
       </div>
     </div>
 
     <div id="tab-explorer" class="tab-pane">
       <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <strong style="font-size:14px;">Scope:</strong>
-          <select id="expScopeSelect"></select>
-        </div>
-        <input type="search" id="expSearch" placeholder="Filter apps or browser tabs..." />
+        <select id="expScopeSelect"></select>
+        <input type="search" id="expSearch" placeholder="Search apps or tabs..." />
       </div>
       <div class="card">
-        <div class="card-head"><h2 class="card-title">Applications (Opens, Switches, Time, Clicks, Keystrokes)</h2></div>
+        <div class="card-head"><h2 class="card-title">Applications</h2><span class="card-sub">Opens, switches, time &amp; input</span></div>
         <div id="exp-apps-table" style="overflow-x:auto;"></div>
       </div>
       <div class="card">
         <div class="card-head"><h2 class="card-title">Screens &amp; Browser Tabs</h2></div>
-        <div id="exp-tabs-table" style="overflow-x:auto;max-height:480px;overflow-y:auto;"></div>
+        <div id="exp-tabs-table" style="overflow-x:auto;max-height:460px;overflow-y:auto;"></div>
       </div>
     </div>
 
@@ -272,42 +380,42 @@
       <div class="card">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Tracker Settings</h2>
-            <div class="card-sub">All data stays 100% local on your Windows machine</div>
+            <h2 class="card-title">Preferences &amp; Export</h2>
+            <div class="card-sub">100% local data · Stored on this PC</div>
           </div>
-          <span id="saveMsg" class="card-sub"></span>
+          <span id="saveMsg" class="card-sub" style="color:var(--ok);"></span>
         </div>
         <div class="form-grid">
           <div class="field">
-            <label for="cfgGoal">Daily Goal Hours (for Extra Time &amp; Streaks)</label>
+            <label for="cfgGoal">Daily Goal (hours)</label>
             <input type="number" id="cfgGoal" step="0.5" min="0.5" max="24" />
           </div>
           <div class="field">
-            <label for="cfgIdle">Idle / AFK Timeout (seconds)</label>
+            <label for="cfgIdle">Idle Timeout (seconds)</label>
             <input type="number" id="cfgIdle" step="30" min="30" max="3600" />
           </div>
           <div class="field">
-            <label for="cfgTheme">Heatmap Color Theme</label>
+            <label for="cfgTheme">Color Palette</label>
             <select id="cfgTheme">
-              <option value="github-green">GitHub Green</option>
+              <option value="purple-pulse">Violet Purple (Default)</option>
+              <option value="github-green">Emerald Green</option>
               <option value="ocean-blue">Ocean Blue</option>
-              <option value="amber-fire">Amber Fire</option>
             </select>
           </div>
           <div class="field">
-            <label for="cfgVault">Optional Obsidian Vault Folder (auto-exports .md)</label>
+            <label for="cfgVault">Obsidian Vault Path (optional)</label>
             <input type="text" id="cfgVault" placeholder="e.g. d:\worklog" />
           </div>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;font-size:13px;">
-          <label><input type="checkbox" id="cfgClicks" /> Count Mouse Clicks</label>
-          <label><input type="checkbox" id="cfgKeys" /> Count Keystrokes (counts only, never text)</label>
-          <label><input type="checkbox" id="cfgAutostart" /> Start Automatically with Windows</label>
+        <div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;font-size:12.5px;">
+          <label><input type="checkbox" id="cfgClicks" /> Mouse clicks</label>
+          <label><input type="checkbox" id="cfgKeys" /> Keystroke counts (private)</label>
+          <label><input type="checkbox" id="cfgAutostart" /> Launch on Windows startup</label>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">
-          <button class="ctl primary" id="saveCfgBtn">Save Settings</button>
-          <button class="ctl" id="syncObsBtn">Sync Obsidian Vault Now</button>
-          <a class="ctl" href="/api/export.csv" download="worklog-export.csv" style="text-decoration:none;">Download CSV Report</a>
+          <button class="ctl primary" id="saveCfgBtn">Save Changes</button>
+          <button class="ctl" id="syncObsBtn">Sync Obsidian</button>
+          <a class="ctl" href="/api/export.csv" download="worklog-export.csv" style="text-decoration:none;">Download CSV</a>
         </div>
       </div>
     </div>
@@ -316,31 +424,24 @@
   <div id="tooltip" class="tooltip"></div>
 
   <script>
-    const APP_COLORS = ["#39d353", "#58a6ff", "#f59e0b", "#a855f7", "#ec4899", "#14b8a6", "#f97316", "#6366f1"];
+    const PALETTE = ["#a855f7", "#38bdf8", "#34d399", "#f59e0b", "#f472b6", "#818cf8", "#2dd4bf", "#fb7185"];
     const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
     const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
     const DAYS_SHORT = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
-    let DATA = null;
-    let dayMap = new Map();
-    let allDates = [];
-    let allMonths = [];
-    let activeTab = "overview";
-    let selectedDay = "";
-    let selectedMonth = "";
-    let expScope = "";
-    let settingsLoaded = false;
+    let DATA = null, dayMap = new Map(), allDates = [], allMonths = [];
+    let activeTab = "overview", selectedDay = "", selectedMonth = "", expScope = "", settingsLoaded = false;
 
     const tipEl = document.getElementById("tooltip");
-    document.addEventListener("mousemove", function (evt) {
+    document.addEventListener("mousemove", evt => {
       const target = evt.target && evt.target.closest ? evt.target.closest("[data-tip]") : null;
       if (!target) { tipEl.style.display = "none"; return; }
       tipEl.innerHTML = target.getAttribute("data-tip") || "";
       tipEl.style.display = "block";
-      tipEl.style.left = Math.min(window.innerWidth - 290, evt.clientX + 14) + "px";
-      tipEl.style.top = Math.min(window.innerHeight - 100, evt.clientY + 14) + "px";
+      tipEl.style.left = Math.min(window.innerWidth - 270, evt.clientX + 14) + "px";
+      tipEl.style.top = Math.min(window.innerHeight - 95, evt.clientY + 14) + "px";
     });
-    document.addEventListener("click", function (evt) {
+    document.addEventListener("click", evt => {
       const target = evt.target && evt.target.closest ? evt.target.closest("[data-day]") : null;
       if (target) openDay(target.getAttribute("data-day"));
     });
@@ -369,17 +470,17 @@
     }
 
     function applyTheme(t) {
-      document.body.classList.remove("theme-ocean", "theme-amber");
+      document.body.classList.remove("theme-green", "theme-ocean");
+      if (t === "github-green") document.body.classList.add("theme-green");
       if (t === "ocean-blue") document.body.classList.add("theme-ocean");
-      if (t === "amber-fire") document.body.classList.add("theme-amber");
     }
 
     function renderKpis(elId, cards) {
       document.getElementById(elId).innerHTML = cards.map(c =>
         '<div class="kpi-card">' +
-          '<div class="kpi-label">' + esc(c.label) + '</div>' +
+          '<div class="kpi-top"><span class="kpi-label">' + esc(c.label) + '</span>' + (c.icon || '') + '</div>' +
           '<div class="kpi-val ' + (c.cls || '') + '">' + esc(c.value) + '</div>' +
-          '<div class="kpi-sub">' + esc(c.sub || '') + '</div>' +
+          '<div class="kpi-sub"><span>' + esc(c.subL || '') + '</span><span>' + esc(c.subR || '') + '</span></div>' +
           (typeof c.progress === "number" ? '<div class="prog-track"><div class="prog-fill" style="width:' + Math.min(100, Math.max(0, c.progress)).toFixed(1) + '%"></div></div>' : '') +
         '</div>'
       ).join("");
@@ -387,7 +488,7 @@
 
     function renderStackedBarSvg(containerId, items, goalHours, forceMinutes) {
       const el = document.getElementById(containerId);
-      const maxSec = Math.max(60, ...items.map(i => (i.active || 0)));
+      const maxSec = Math.max(60, ...items.map(i => i.active || 0));
       const useMin = forceMinutes || maxSec < 7200;
       const unit = useMin ? "m" : "h";
       const goalVal = useMin ? goalHours * 60 : goalHours;
@@ -397,21 +498,27 @@
         return { label: i.label, reg: useMin ? reg / 60 : reg / 3600, ext: useMin ? ext / 60 : ext / 3600, tot: useMin ? (i.active || 0) / 60 : (i.active || 0) / 3600, raw: i };
       });
       const maxY = Math.max(useMin ? 15 : Math.ceil(goalHours * 1.15), ...vals.map(v => v.tot * 1.15));
-      const W = 680, H = 220, padL = 42, padR = 14, padT = 18, padB = 30;
+      const W = 680, H = 215, padL = 40, padR = 12, padT = 16, padB = 28;
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const slot = plotW / Math.max(1, vals.length);
-      const barW = Math.max(4, Math.min(28, slot * 0.68));
+      const barW = Math.max(5, Math.min(26, slot * 0.66));
 
-      let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;">';
+      const gradId = "g_" + containerId;
+      let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;">' +
+        '<defs>' +
+          '<linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#6d28d9"/></linearGradient>' +
+          '<linearGradient id="' + gradId + '_ext" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient>' +
+        '</defs>';
+
       for (let t = 0; t <= 4; t++) {
         const yv = (maxY * t) / 4;
         const y = padT + plotH - (yv / maxY) * plotH;
         svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--border)" stroke-dasharray="2,3" />';
-        svg += '<text x="' + (padL - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="var(--muted)">' + (useMin ? Math.round(yv) : yv.toFixed(1)) + unit + '</text>';
+        svg += '<text x="' + (padL - 6) + '" y="' + (y + 3) + '" text-anchor="end" font-size="10" fill="var(--muted)">' + (useMin ? Math.round(yv) : yv.toFixed(1)) + unit + '</text>';
       }
       if (!forceMinutes && goalVal <= maxY) {
         const gy = padT + plotH - (goalVal / maxY) * plotH;
-        svg += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="#58a6ff" stroke-dasharray="5,4" stroke-width="1.2" />';
+        svg += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="#38bdf8" stroke-dasharray="5,4" stroke-width="1.2" />';
       }
       const stepLabel = vals.length > 18 ? 3 : (vals.length > 12 ? 2 : 1);
       vals.forEach((v, idx) => {
@@ -423,11 +530,11 @@
         const yExt = yReg - extH;
         const tip = esc(v.raw.tip || (v.label + ": " + fmtDur(v.raw.active)));
         svg += '<g class="bar-hover" data-tip="' + tip + '">';
-        if (regH > 0) svg += '<rect x="' + bx + '" y="' + yReg + '" width="' + barW + '" height="' + regH + '" rx="2" fill="#26a641" />';
-        if (extH > 0) svg += '<rect x="' + bx + '" y="' + yExt + '" width="' + barW + '" height="' + extH + '" rx="2" fill="#f59e0b" />';
-        if (regH + extH === 0) svg += '<rect x="' + bx + '" y="' + (padT + plotH - 2) + '" width="' + barW + '" height="2" fill="var(--border)" />';
+        if (regH > 0) svg += '<rect x="' + bx + '" y="' + yReg + '" width="' + barW + '" height="' + regH + '" rx="3" fill="url(#' + gradId + ')" />';
+        if (extH > 0) svg += '<rect x="' + bx + '" y="' + yExt + '" width="' + barW + '" height="' + extH + '" rx="3" fill="url(#' + gradId + '_ext)" />';
+        if (regH + extH === 0) svg += '<rect x="' + bx + '" y="' + (padT + plotH - 2) + '" width="' + barW + '" height="2" rx="1" fill="var(--l0)" />';
         svg += '</g>';
-        if (idx % stepLabel === 0) svg += '<text x="' + cx + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" fill="var(--muted)">' + esc(v.label) + '</text>';
+        if (idx % stepLabel === 0) svg += '<text x="' + cx + '" y="' + (H - 9) + '" text-anchor="middle" font-size="10" fill="var(--muted)">' + esc(v.label) + '</text>';
       });
       svg += '</svg>';
       el.innerHTML = svg;
@@ -436,20 +543,20 @@
     function renderDonut(containerId, appList, totalSec) {
       const el = document.getElementById(containerId);
       if (!appList || appList.length === 0 || totalSec <= 0) {
-        el.innerHTML = '<div class="card-sub">No application time recorded yet.</div>';
+        el.innerHTML = '<div class="card-sub">No activity yet</div>';
         return;
       }
       const top = appList.slice(0, 6);
       const restSec = appList.slice(6).reduce((a, b) => a + (b.activeSeconds || 0), 0);
-      const slices = top.map((a, i) => ({ name: a.appName, sec: a.activeSeconds || 0, color: APP_COLORS[i % APP_COLORS.length] }));
-      if (restSec > 0) slices.push({ name: "Other", sec: restSec, color: "#6e7681" });
+      const slices = top.map((a, i) => ({ name: a.appName, sec: a.activeSeconds || 0, color: PALETTE[i % PALETTE.length] }));
+      if (restSec > 0) slices.push({ name: "Other", sec: restSec, color: "#52525b" });
 
       const r = 54, c = 2 * Math.PI * r;
       let offset = 0;
-      let arcs = '<svg viewBox="0 0 150 150" style="width:150px;height:150px;flex:0 0 auto;"><circle cx="75" cy="75" r="' + r + '" fill="none" stroke="var(--surface-2)" stroke-width="22" />';
+      let arcs = '<svg viewBox="0 0 150 150" style="width:148px;height:148px;flex:0 0 auto;"><circle cx="75" cy="75" r="' + r + '" fill="none" stroke="var(--surface-2)" stroke-width="20" />';
       slices.forEach(s => {
         const len = (s.sec / totalSec) * c;
-        arcs += '<circle cx="75" cy="75" r="' + r + '" fill="none" stroke="' + s.color + '" stroke-width="22" stroke-dasharray="' + len.toFixed(2) + ' ' + c.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 75 75)" />';
+        arcs += '<circle cx="75" cy="75" r="' + r + '" fill="none" stroke="' + s.color + '" stroke-width="20" stroke-dasharray="' + len.toFixed(2) + ' ' + c.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 75 75)" />';
         offset += len;
       });
       arcs += '<text x="75" y="73" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">' + fmtDur(totalSec) + '</text>';
@@ -457,29 +564,27 @@
 
       const legend = '<div class="legend-list">' + slices.map(s => {
         const pct = ((s.sec / totalSec) * 100).toFixed(1);
-        return '<div class="legend-item"><span class="legend-left"><span class="swatch" style="background:' + s.color + '"></span><span>' + esc(s.name) + '</span></span><span style="color:var(--muted);">' + fmtDur(s.sec) + ' (' + pct + '%)</span></div>';
+        return '<div class="legend-item"><span class="legend-left"><span class="swatch" style="background:' + s.color + '"></span><span>' + esc(s.name) + '</span></span><span style="color:var(--muted);font-variant-numeric:tabular-nums;">' + fmtDur(s.sec) + ' · ' + pct + '%</span></div>';
       }).join("") + '</div>';
       el.innerHTML = '<div class="donut-wrap">' + arcs + legend + '</div>';
     }
 
     function renderHeatmap() {
       const endDate = parseYMD(DATA.todayStr);
-      const endSat = new Date(endDate);
-      endSat.setDate(endSat.getDate() + (6 - endSat.getDay()));
-      const startSun = new Date(endSat);
-      startSun.setDate(startSun.getDate() - (53 * 7 - 1));
+      const endSat = new Date(endDate); endSat.setDate(endSat.getDate() + (6 - endSat.getDay()));
+      const startSun = new Date(endSat); startSun.setDate(startSun.getDate() - (53 * 7 - 1));
 
-      const cell = 13, gap = 3, step = cell + gap, leftPad = 32, topPad = 20;
-      const W = leftPad + 53 * step + 6, H = topPad + 7 * step + 4;
+      const cell = 13, gap = 3, step = cell + gap, leftPad = 30, topPad = 18;
+      const W = leftPad + 53 * step + 4, H = topPad + 7 * step + 4;
       let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;min-width:700px;height:auto;display:block;">';
       ["","Mon","","Wed","","Fri",""].forEach((lbl, r) => {
-        if (lbl) svg += '<text x="26" y="' + (topPad + r * step + 10) + '" text-anchor="end" font-size="10" fill="var(--muted)">' + lbl + '</text>';
+        if (lbl) svg += '<text x="24" y="' + (topPad + r * step + 10) + '" text-anchor="end" font-size="10" fill="var(--muted)">' + lbl + '</text>';
       });
       let cur = new Date(startSun), lastM = -1, lastLblW = -4;
       for (let w = 0; w < 53; w++) {
         const m = cur.getMonth();
         if (m !== lastM && w - lastLblW >= 3) {
-          svg += '<text x="' + (leftPad + w * step) + '" y="12" font-size="10" fill="var(--muted)">' + MONTHS_SHORT[m] + '</text>';
+          svg += '<text x="' + (leftPad + w * step) + '" y="11" font-size="10" fill="var(--muted)">' + MONTHS_SHORT[m] + '</text>';
           lastLblW = w;
         }
         lastM = m;
@@ -489,16 +594,16 @@
             const s = dayMap.get(ymd);
             const lvl = s ? getLevel(s.activeSeconds) : 0;
             const tip = s
-              ? '<b>' + ymd + '</b><br>Active: ' + fmtDur(s.activeSeconds) + (s.extraSeconds > 0 ? ' <span style="color:#fbbf24;">(+' + fmtDur(s.extraSeconds) + ' extra)</span>' : '') + '<br>Clicks: ' + fmtNum(s.totalClicks) + ' · Top: ' + esc(s.topApp)
+              ? '<b>' + ymd + '</b><br>' + fmtDur(s.activeSeconds) + (s.extraSeconds > 0 ? ' <span style="color:#fbbf24;">(+' + fmtDur(s.extraSeconds) + ')</span>' : '') + '<br>' + fmtNum(s.totalClicks) + ' clicks · ' + esc(s.topApp)
               : '<b>' + ymd + '</b><br>No activity';
-            svg += '<rect x="' + (leftPad + w * step) + '" y="' + (topPad + d * step) + '" width="' + cell + '" height="' + cell + '" rx="2.5" fill="var(--l' + lvl + ')" stroke="rgba(255,255,255,0.06)" ' + (s ? 'data-day="' + ymd + '" style="cursor:pointer;"' : '') + ' data-tip="' + esc(tip) + '" />';
+            svg += '<rect x="' + (leftPad + w * step) + '" y="' + (topPad + d * step) + '" width="' + cell + '" height="' + cell + '" rx="3" fill="var(--l' + lvl + ')" stroke="rgba(255,255,255,0.05)" ' + (s ? 'data-day="' + ymd + '" style="cursor:pointer;"' : '') + ' data-tip="' + esc(tip) + '" />';
           }
           cur.setDate(cur.getDate() + 1);
         }
       }
       svg += '</svg>';
       document.getElementById("gh-heatmap").innerHTML = svg;
-      document.getElementById("gh-sub").textContent = DATA.streaks.activeDaysCount + " active days tracked · Goal " + DATA.goalHours + "h/day";
+      document.getElementById("gh-sub").textContent = DATA.streaks.activeDaysCount + " active days · " + DATA.goalHours + "h goal";
     }
 
     function renderCalendar(containerId, monthStr) {
@@ -511,8 +616,8 @@
         const ymd = monthStr + "-" + pad2(d);
         const s = dayMap.get(ymd);
         const lvl = s ? getLevel(s.activeSeconds) : 0;
-        const badge = s && s.activeSeconds >= DATA.goalHours * 3600 ? "🔥" : (s && s.activeSeconds >= 60 ? "●" : "");
-        const ext = s && s.extraSeconds > 0 ? '<div class="cal-extra">+' + fmtDur(s.extraSeconds) + ' extra</div>' : (s ? '<div class="cal-extra">' + fmtNum(s.totalClicks) + ' clicks</div>' : '<div class="cal-extra">—</div>');
+        const badge = s && s.activeSeconds >= DATA.goalHours * 3600 ? "🔥" : "";
+        const ext = s && s.extraSeconds > 0 ? '<div class="cal-extra">+' + fmtDur(s.extraSeconds) + '</div>' : (s ? '<div class="cal-extra">' + fmtNum(s.totalClicks) + ' clicks</div>' : '<div class="cal-extra">—</div>');
         html += '<div class="cal-tile l' + lvl + '" ' + (s ? 'data-day="' + ymd + '"' : '') + '><div class="cal-top"><span>' + d + '</span><span>' + badge + '</span></div><div class="cal-hrs">' + (s ? fmtDur(s.activeSeconds) : '—') + '</div>' + ext + '</div>';
       }
       html += '</div><div class="strip">';
@@ -528,14 +633,12 @@
 
     function aggregateApps(dayList) {
       const m = new Map();
-      dayList.forEach(s => {
-        (s.apps || []).forEach(a => {
-          let g = m.get(a.appName);
-          if (!g) { g = { appName: a.appName, days: 0, launchCount: 0, focusCount: 0, activeSeconds: 0, clicks: 0, keystrokes: 0 }; m.set(a.appName, g); }
-          g.days += 1; g.launchCount += a.launchCount || 0; g.focusCount += a.focusCount || 0;
-          g.activeSeconds += a.activeSeconds || 0; g.clicks += a.clicks || 0; g.keystrokes += a.keystrokes || 0;
-        });
-      });
+      dayList.forEach(s => (s.apps || []).forEach(a => {
+        let g = m.get(a.appName);
+        if (!g) { g = { appName: a.appName, days: 0, launchCount: 0, focusCount: 0, activeSeconds: 0, clicks: 0, keystrokes: 0 }; m.set(a.appName, g); }
+        g.days += 1; g.launchCount += a.launchCount || 0; g.focusCount += a.focusCount || 0;
+        g.activeSeconds += a.activeSeconds || 0; g.clicks += a.clicks || 0; g.keystrokes += a.keystrokes || 0;
+      }));
       return Array.from(m.values()).sort((a, b) => b.activeSeconds - a.activeSeconds);
     }
 
@@ -547,14 +650,12 @@
       const remSec = Math.max(0, goalSec - todaySec);
       const allActive = DATA.days.reduce((a, d) => a + (d.activeSeconds || 0), 0);
       const allExtra = DATA.days.reduce((a, d) => a + (d.extraSeconds || 0), 0);
-      const allClicks = DATA.days.reduce((a, d) => a + (d.totalClicks || 0), 0);
 
       renderKpis("ov-kpis", [
-        { label: "Current Streak", value: DATA.streaks.activity.current + (DATA.streaks.activity.current === 1 ? " day" : " days"), sub: "Longest: " + DATA.streaks.activity.longest + " · Goal streak: " + DATA.streaks.goal.current + "d 🔥", cls: "accent" },
-        { label: "Today Active", value: fmtDur(todaySec), sub: "Goal: " + DATA.goalHours + "h (" + (todaySec >= goalSec ? "Goal met!" : fmtDur(remSec) + " left") + ")", progress: (todaySec / Math.max(1, goalSec)) * 100 },
-        { label: "Today Extra / Overtime", value: extraSec > 0 ? "+" + fmtDur(extraSec) : "0m", sub: "All-time extra: " + fmtDur(allExtra), cls: extraSec > 0 ? "extra" : "" },
-        { label: "Today Idle / Break", value: today ? fmtDur(today.idleSeconds) : "0s", sub: today ? "Boot " + fmtTime(today.bootTime) + " · " + fmtNum(today.totalClicks) + " clicks" : "No session yet" },
-        { label: "All-Time Tracked", value: fmtDur(allActive), sub: DATA.streaks.activeDaysCount + " active days · " + fmtNum(allClicks) + " clicks" }
+        { label: "Active Today", value: fmtDur(todaySec), subL: todaySec >= goalSec ? "Goal met" : fmtDur(remSec) + " left", subR: "Goal " + DATA.goalHours + "h", progress: (todaySec / Math.max(1, goalSec)) * 100, cls: "accent" },
+        { label: "Extra Time", value: extraSec > 0 ? "+" + fmtDur(extraSec) : "0m", subL: "Total +" + fmtDur(allExtra), subR: "All-time " + fmtDur(allActive), cls: extraSec > 0 ? "extra" : "" },
+        { label: "Streak", value: DATA.streaks.activity.current + (DATA.streaks.activity.current === 1 ? " day" : " days") + (DATA.streaks.activity.current > 0 ? " 🔥" : ""), subL: "Best " + DATA.streaks.activity.longest + "d", subR: DATA.streaks.activeDaysCount + " active" },
+        { label: "Input & Idle", value: today ? fmtNum(today.totalClicks) + " clicks" : "0 clicks", subL: today ? fmtNum(today.totalKeystrokes) + " keys" : "0 keys", subR: today ? "Idle " + fmtDur(today.idleSeconds) + " · Boot " + fmtTime(today.bootTime) : "-" }
       ]);
 
       renderHeatmap();
@@ -564,13 +665,13 @@
         const d = new Date(ref); d.setDate(d.getDate() - i);
         const ymd = fmtYMD(d);
         const s = dayMap.get(ymd);
-        barItems.push({ label: ymd.slice(5), active: s ? s.activeSeconds : 0, tip: '<b>' + ymd + '</b><br>Active: ' + fmtDur(s ? s.activeSeconds : 0) + (s && s.extraSeconds > 0 ? '<br>Extra: +' + fmtDur(s.extraSeconds) : '') });
+        barItems.push({ label: ymd.slice(5), active: s ? s.activeSeconds : 0, tip: '<b>' + ymd + '</b><br>' + fmtDur(s ? s.activeSeconds : 0) + (s && s.extraSeconds > 0 ? '<br>Extra: +' + fmtDur(s.extraSeconds) : '') });
       }
       renderStackedBarSvg("ov-bar", barItems, DATA.goalHours, false);
       renderDonut("ov-donut", aggregateApps(DATA.days), allActive);
       const curM = DATA.todayStr.slice(0, 7);
       const [cy, cm] = curM.split("-").map(Number);
-      document.getElementById("ov-cal-title").textContent = MONTHS[cm - 1] + " " + cy + " — Color & Streak Calendar";
+      document.getElementById("ov-cal-title").textContent = MONTHS[cm - 1] + " " + cy;
       renderCalendar("ov-cal", curM);
     }
 
@@ -583,27 +684,26 @@
       if (!s) return;
 
       document.getElementById("daily-session-meta").textContent =
-        "Boot: " + fmtTime(s.bootTime) + " · First: " + fmtTime(s.firstSeen) + " · Last: " + fmtTime(s.lastSeen) + " · " + (s.shutdownTime ? "Shutdown: " + fmtTime(s.shutdownTime) : "Running");
+        "Boot " + fmtTime(s.bootTime) + " · Last " + fmtTime(s.lastSeen) + " · " + (s.shutdownTime ? "Off " + fmtTime(s.shutdownTime) : "Active");
       const goalSec = DATA.goalHours * 3600;
       renderKpis("daily-kpis", [
-        { label: "Active Time", value: fmtDur(s.activeSeconds), sub: Math.round((s.activeSeconds / goalSec) * 100) + "% of " + DATA.goalHours + "h goal", progress: (s.activeSeconds / goalSec) * 100, cls: s.activeSeconds >= goalSec ? "accent" : "" },
-        { label: "Extra / Overtime", value: s.extraSeconds > 0 ? "+" + fmtDur(s.extraSeconds) : "0m", sub: s.extraSeconds > 0 ? "Above daily goal" : fmtDur(Math.max(0, goalSec - s.activeSeconds)) + " under goal", cls: s.extraSeconds > 0 ? "extra" : "" },
-        { label: "Idle / Away", value: fmtDur(s.idleSeconds), sub: s.totalAppSwitches + " app switches" },
-        { label: "Clicks & Scrolls", value: fmtNum(s.totalClicks), sub: "L:" + s.leftClicks + " R:" + s.rightClicks + " M:" + s.middleClicks + " · " + fmtNum(s.scrolls) + " scrolls" },
-        { label: "Keystrokes", value: fmtNum(s.totalKeystrokes), sub: "Top app: " + s.topApp }
+        { label: "Active", value: fmtDur(s.activeSeconds), subL: Math.round((s.activeSeconds / goalSec) * 100) + "% goal", subR: s.topApp, progress: (s.activeSeconds / goalSec) * 100, cls: "accent" },
+        { label: "Extra Time", value: s.extraSeconds > 0 ? "+" + fmtDur(s.extraSeconds) : "0m", subL: "Over " + DATA.goalHours + "h goal", subR: fmtNum(s.totalAppSwitches) + " switches", cls: s.extraSeconds > 0 ? "extra" : "" },
+        { label: "Idle", value: fmtDur(s.idleSeconds), subL: "Boot " + fmtTime(s.bootTime), subR: s.shutdownTime ? "Off " + fmtTime(s.shutdownTime) : "Running" },
+        { label: "Clicks & Keys", value: fmtNum(s.totalClicks), subL: "L:" + s.leftClicks + " R:" + s.rightClicks, subR: fmtNum(s.totalKeystrokes) + " keys" }
       ]);
 
-      const hItems = (s.hourly || []).map((b, h) => ({ label: pad2(h), active: b.activeSeconds || 0, tip: '<b>' + pad2(h) + ':00</b><br>Active: ' + fmtDur(b.activeSeconds) + '<br>Clicks: ' + fmtNum(b.clicks) }));
+      const hItems = (s.hourly || []).map((b, h) => ({ label: pad2(h), active: b.activeSeconds || 0, tip: '<b>' + pad2(h) + ':00</b><br>' + fmtDur(b.activeSeconds) + ' · ' + fmtNum(b.clicks) + ' clicks' }));
       renderStackedBarSvg("daily-hourly-bar", hItems, 1, true);
       renderDonut("daily-donut", s.apps || [], s.activeSeconds || 0);
 
       const blocks = (s.timeline || []).filter(t => t.type !== "event" && (t.seconds || 0) >= 3);
       const totSpan = Math.max(1, blocks.reduce((a, b) => a + b.seconds, 0));
       const appColorMap = new Map();
-      (s.apps || []).forEach((a, i) => appColorMap.set(a.appName, APP_COLORS[i % APP_COLORS.length]));
+      (s.apps || []).forEach((a, i) => appColorMap.set(a.appName, PALETTE[i % PALETTE.length]));
       document.getElementById("daily-timeline-bar").innerHTML = '<div class="timeline-bar">' + blocks.map(b => {
         const pct = (b.seconds / totSpan) * 100;
-        const col = b.type === "idle" ? "#30363d" : (appColorMap.get(b.app) || "#58a6ff");
+        const col = b.type === "idle" ? "#27272a" : (appColorMap.get(b.app) || "#8b5cf6");
         const tip = '<b>' + esc(b.label) + '</b><br>' + fmtTime(b.start) + ' → ' + fmtTime(b.end) + ' (' + fmtDur(b.seconds) + ')';
         return '<div class="tl-seg" style="width:' + pct.toFixed(2) + '%;background:' + col + '" data-tip="' + esc(tip) + '"></div>';
       }).join("") + '</div>';
@@ -611,7 +711,7 @@
       const tlRows = (s.timeline || []).filter(t => t.type === "event" || (t.seconds || 0) >= 3).map(t =>
         '<tr><td>' + fmtTime(t.start) + '</td><td>' + fmtTime(t.end) + '</td><td class="num">' + (t.type === "event" ? '—' : fmtDur(t.seconds)) + '</td><td>' + (t.type === "event" ? '<b>' + esc(t.label) + '</b>' : esc(t.label)) + '</td><td>' + esc(t.title || '-') + '</td><td class="num">' + fmtNum(t.clicks || 0) + '</td></tr>'
       ).join("");
-      document.getElementById("daily-timeline-table").innerHTML = '<table><thead><tr><th>Start</th><th>End</th><th class="num">Duration</th><th>Activity / Event</th><th>Last Tab / Window</th><th class="num">Clicks</th></tr></thead><tbody>' + tlRows + '</tbody></table>';
+      document.getElementById("daily-timeline-table").innerHTML = '<table><thead><tr><th>Start</th><th>End</th><th class="num">Duration</th><th>Activity</th><th>Tab / Window</th><th class="num">Clicks</th></tr></thead><tbody>' + tlRows + '</tbody></table>';
     }
 
     function renderMonthly() {
@@ -627,17 +727,17 @@
           monthDays.push(s); totAct += s.activeSeconds || 0; totExt += s.extraSeconds || 0;
           totIdle += s.idleSeconds || 0; totClicks += s.totalClicks || 0; totKeys += s.totalKeystrokes || 0;
           if ((s.activeSeconds || 0) >= 60) { activeDays++; run++; if (run > bestStreak) bestStreak = run; } else run = 0;
-          barItems.push({ label: pad2(d), active: s.activeSeconds, tip: '<b>' + ymd + '</b><br>Active: ' + fmtDur(s.activeSeconds) });
+          barItems.push({ label: pad2(d), active: s.activeSeconds, tip: '<b>' + ymd + '</b><br>' + fmtDur(s.activeSeconds) });
         } else {
           run = 0; barItems.push({ label: pad2(d), active: 0, tip: '<b>' + ymd + '</b><br>No activity' });
         }
       }
       document.getElementById("monthly-meta").textContent = MONTHS[m - 1] + " " + y + " · " + activeDays + " active days";
       renderKpis("monthly-kpis", [
-        { label: "Total Active Time", value: fmtDur(totAct), sub: "Avg " + fmtDur(activeDays ? totAct / activeDays : 0) + " / active day", cls: "accent" },
-        { label: "Total Extra / Overtime", value: totExt > 0 ? "+" + fmtDur(totExt) : "0m", sub: "Above " + DATA.goalHours + "h/day goal", cls: totExt > 0 ? "extra" : "" },
-        { label: "Best Month Streak", value: bestStreak + (bestStreak === 1 ? " day" : " days"), sub: activeDays + " active days" },
-        { label: "Idle / Away", value: fmtDur(totIdle), sub: fmtNum(totClicks) + " clicks · " + fmtNum(totKeys) + " keys" }
+        { label: "Total Active", value: fmtDur(totAct), subL: "Avg " + fmtDur(activeDays ? totAct / activeDays : 0) + "/day", subR: activeDays + " days", cls: "accent" },
+        { label: "Extra Time", value: totExt > 0 ? "+" + fmtDur(totExt) : "0m", subL: "Above " + DATA.goalHours + "h goal", subR: "Idle " + fmtDur(totIdle), cls: totExt > 0 ? "extra" : "" },
+        { label: "Best Streak", value: bestStreak + (bestStreak === 1 ? " day" : " days"), subL: "In " + MONTHS_SHORT[m - 1], subR: activeDays + " tracked" },
+        { label: "Clicks & Keys", value: fmtNum(totClicks), subL: fmtNum(totKeys) + " keys", subR: "Total input" }
       ]);
       renderStackedBarSvg("monthly-bar", barItems, DATA.goalHours, false);
       renderCalendar("monthly-cal", selectedMonth);
@@ -645,9 +745,9 @@
       const rows = monthDays.slice().reverse().map(s => {
         const dow = DAYS_SHORT[parseYMD(s.date).getDay()];
         const extCell = s.extraSeconds > 0 ? '<span class="badge badge-extra">+' + fmtDur(s.extraSeconds) + '</span>' : '—';
-        return '<tr data-day="' + s.date + '" style="cursor:pointer;"><td><b>' + s.date + '</b></td><td>' + dow + '</td><td>' + fmtTime(s.bootTime) + '</td><td>' + (s.shutdownTime ? fmtTime(s.shutdownTime) + ' (off)' : fmtTime(s.lastSeen)) + '</td><td class="num"><b>' + fmtDur(s.activeSeconds) + '</b></td><td class="num">' + extCell + '</td><td class="num">' + fmtDur(s.idleSeconds) + '</td><td class="num">' + fmtNum(s.totalAppSwitches) + '</td><td class="num">' + fmtNum(s.totalClicks) + '</td><td>' + esc(s.topApp) + '</td></tr>';
+        return '<tr data-day="' + s.date + '" style="cursor:pointer;"><td><b>' + s.date + '</b></td><td>' + dow + '</td><td>' + fmtTime(s.bootTime) + '</td><td>' + (s.shutdownTime ? fmtTime(s.shutdownTime) : fmtTime(s.lastSeen)) + '</td><td class="num"><b>' + fmtDur(s.activeSeconds) + '</b></td><td class="num">' + extCell + '</td><td class="num">' + fmtDur(s.idleSeconds) + '</td><td class="num">' + fmtNum(s.totalAppSwitches) + '</td><td class="num">' + fmtNum(s.totalClicks) + '</td><td>' + esc(s.topApp) + '</td></tr>';
       }).join("");
-      document.getElementById("monthly-table").innerHTML = '<table><thead><tr><th>Date</th><th>Day</th><th>Boot</th><th>Last / Off</th><th class="num">Active</th><th class="num">Extra</th><th class="num">Idle</th><th class="num">Switches</th><th class="num">Clicks</th><th>Top App</th></tr></thead><tbody>' + (rows || '<tr><td colspan="10">No logs this month</td></tr>') + '</tbody></table>';
+      document.getElementById("monthly-table").innerHTML = '<table><thead><tr><th>Date</th><th>Day</th><th>Boot</th><th>Last</th><th class="num">Active</th><th class="num">Extra</th><th class="num">Idle</th><th class="num">Switches</th><th class="num">Clicks</th><th>Top App</th></tr></thead><tbody>' + (rows || '<tr><td colspan="10">No logs</td></tr>') + '</tbody></table>';
     }
 
     function renderExplorer() {
@@ -655,8 +755,8 @@
       let scopedDays = expScope === "ALL" ? DATA.days : (expScope.length === 7 ? DATA.days.filter(d => d.date.startsWith(expScope)) : DATA.days.filter(d => d.date === expScope));
       const apps = aggregateApps(scopedDays).filter(a => !q || a.appName.toLowerCase().includes(q));
       const totalSec = Math.max(1, scopedDays.reduce((a, d) => a + (d.activeSeconds || 0), 0));
-      document.getElementById("exp-apps-table").innerHTML = '<table><thead><tr><th>App</th><th class="num">Opens</th><th class="num">Switches</th><th class="num">Active Time</th><th class="num">Share</th><th class="num">Clicks</th><th class="num">Keystrokes</th></tr></thead><tbody>' +
-        (apps.map(a => '<tr><td><b>' + esc(a.appName) + '</b></td><td class="num">' + fmtNum(a.launchCount) + '</td><td class="num">' + fmtNum(a.focusCount) + '</td><td class="num">' + fmtDur(a.activeSeconds) + '</td><td class="num">' + ((a.activeSeconds / totalSec) * 100).toFixed(1) + '%</td><td class="num">' + fmtNum(a.clicks) + '</td><td class="num">' + fmtNum(a.keystrokes) + '</td></tr>').join("") || '<tr><td colspan="7">No matching apps</td></tr>') + '</tbody></table>';
+      document.getElementById("exp-apps-table").innerHTML = '<table><thead><tr><th>App</th><th class="num">Opens</th><th class="num">Switches</th><th class="num">Active</th><th class="num">Share</th><th class="num">Clicks</th><th class="num">Keys</th></tr></thead><tbody>' +
+        (apps.map(a => '<tr><td><b>' + esc(a.appName) + '</b></td><td class="num">' + fmtNum(a.launchCount) + '</td><td class="num">' + fmtNum(a.focusCount) + '</td><td class="num">' + fmtDur(a.activeSeconds) + '</td><td class="num">' + ((a.activeSeconds / totalSec) * 100).toFixed(1) + '%</td><td class="num">' + fmtNum(a.clicks) + '</td><td class="num">' + fmtNum(a.keystrokes) + '</td></tr>').join("") || '<tr><td colspan="7">No matches</td></tr>') + '</tbody></table>';
 
       const winMap = new Map();
       scopedDays.forEach(s => (s.windows || []).forEach(w => {
@@ -666,8 +766,8 @@
         g.focusCount += w.focusCount || 0; g.activeSeconds += w.activeSeconds || 0; g.clicks += w.clicks || 0; g.keystrokes += w.keystrokes || 0;
       }));
       const wins = Array.from(winMap.values()).filter(w => !q || w.title.toLowerCase().includes(q) || w.appName.toLowerCase().includes(q)).sort((a, b) => b.activeSeconds - a.activeSeconds).slice(0, 100);
-      document.getElementById("exp-tabs-table").innerHTML = '<table><thead><tr><th>Screen / Browser Tab Title</th><th>App</th><th class="num">Focuses</th><th class="num">Active Time</th><th class="num">Clicks</th><th class="num">Keystrokes</th></tr></thead><tbody>' +
-        (wins.map(w => '<tr><td>' + esc(w.title) + '</td><td>' + esc(w.appName) + '</td><td class="num">' + fmtNum(w.focusCount) + '</td><td class="num">' + fmtDur(w.activeSeconds) + '</td><td class="num">' + fmtNum(w.clicks) + '</td><td class="num">' + fmtNum(w.keystrokes) + '</td></tr>').join("") || '<tr><td colspan="6">No matching tabs/windows</td></tr>') + '</tbody></table>';
+      document.getElementById("exp-tabs-table").innerHTML = '<table><thead><tr><th>Tab / Window</th><th>App</th><th class="num">Focuses</th><th class="num">Active</th><th class="num">Clicks</th><th class="num">Keys</th></tr></thead><tbody>' +
+        (wins.map(w => '<tr><td>' + esc(w.title) + '</td><td>' + esc(w.appName) + '</td><td class="num">' + fmtNum(w.focusCount) + '</td><td class="num">' + fmtDur(w.activeSeconds) + '</td><td class="num">' + fmtNum(w.clicks) + '</td><td class="num">' + fmtNum(w.keystrokes) + '</td></tr>').join("") || '<tr><td colspan="6">No matches</td></tr>') + '</tbody></table>';
     }
 
     function populateSettingsForm() {
@@ -675,7 +775,7 @@
       settingsLoaded = true;
       document.getElementById("cfgGoal").value = DATA.config.dailyGoalHours;
       document.getElementById("cfgIdle").value = DATA.config.idleThresholdSeconds;
-      document.getElementById("cfgTheme").value = DATA.config.heatmapTheme || "github-green";
+      document.getElementById("cfgTheme").value = DATA.config.heatmapTheme || "purple-pulse";
       document.getElementById("cfgVault").value = DATA.config.obsidianVaultPath || "";
       document.getElementById("cfgClicks").checked = !!DATA.config.trackClicks;
       document.getElementById("cfgKeys").checked = !!DATA.config.trackKeyCount;
@@ -727,8 +827,7 @@
     async function fetchLiveData() {
       try {
         const res = await fetch("/api/data", { cache: "no-store" });
-        const payload = await res.json();
-        DATA = payload;
+        DATA = await res.json();
         dayMap = new Map(DATA.days.map(d => [d.date, d]));
         allDates = DATA.days.map(d => d.date).sort();
         allMonths = Array.from(new Set([DATA.todayStr.slice(0, 7), ...allDates.map(d => d.slice(0, 7))])).sort().reverse();
@@ -738,7 +837,7 @@
 
         const badge = document.getElementById("liveBadge");
         badge.className = "badge " + (DATA.paused ? "badge-warn" : "badge-ok");
-        badge.textContent = (DATA.paused ? "Paused · " : "Live · ") + DATA.generatedAt;
+        document.getElementById("liveTxt").textContent = (DATA.paused ? "Paused · " : "Live · ") + DATA.generatedAt.slice(11);
         document.getElementById("pauseBtn").textContent = DATA.paused ? "Resume" : "Pause";
 
         populateSelectors();
@@ -770,7 +869,7 @@
         startWithWindows: document.getElementById("cfgAutostart").checked
       };
       await fetch("/api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      document.getElementById("saveMsg").textContent = "Saved!";
+      document.getElementById("saveMsg").textContent = "Saved";
       settingsLoaded = false;
       fetchLiveData();
     });
@@ -778,7 +877,7 @@
     document.getElementById("syncObsBtn").addEventListener("click", async () => {
       const res = await fetch("/api/obsidian", { method: "POST" });
       const j = await res.json();
-      document.getElementById("saveMsg").textContent = "Exported " + (j.exportedDays || 0) + " day(s) to Obsidian!";
+      document.getElementById("saveMsg").textContent = "Exported " + (j.exportedDays || 0) + " day(s)";
     });
 
     fetchLiveData();

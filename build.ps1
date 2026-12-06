@@ -16,9 +16,10 @@ New-Item -ItemType Directory -Force -Path $distDir | Out-Null
 
 $outExe = Join-Path $buildDir "WorklogDesktop.exe"
 $dashHtml = Join-Path $srcDir "dashboard.html"
+$icoPath = Join-Path $srcDir "app.ico"
 $csFiles = Get-ChildItem $srcDir -Filter "*.cs" | ForEach-Object { $_.FullName }
 
-& $csc /nologo /target:winexe /optimize+ /out:$outExe `
+& $csc /nologo /target:winexe /optimize+ /win32icon:"$icoPath" /out:$outExe `
     /resource:"$dashHtml,WorklogDesktop.dashboard.html" `
     /reference:System.dll `
     /reference:System.Core.dll `
