@@ -266,6 +266,7 @@
       <button class="tab-btn" data-tab="settings">Settings</button>
     </div>
     <div class="controls">
+      <button class="ctl primary" id="topUpdateBtn" style="display:none;" title="Install latest update"></button>
       <button class="timer-pill mono" id="topTimerBtn" title="Clockify Focus Timer">⏱ <span id="topTimerTxt">Start Focus</span></button>
       <button class="ctl" id="pauseBtn">Pause</button>
       <button class="ctl" id="modeToggle">Light / Dark</button>
@@ -448,19 +449,31 @@
               <option value="github-green">Emerald Classic</option>
             </select>
           </div>
-          <div class="field"><label>Obsidian Vault Folder (optional)</label><input type="text" id="cfgVault" placeholder="e.g. d:\worklog" /></div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;font-size:12.5px;">
           <label><input type="checkbox" id="cfgClicks" /> Count clicks</label>
           <label><input type="checkbox" id="cfgKeys" /> Count keystrokes</label>
           <label><input type="checkbox" id="cfgMtRem" /> Pre-meeting reminders</label>
           <label><input type="checkbox" id="cfgUnreadRem" /> Unread Teams/Slack alerts</label>
+          <label><input type="checkbox" id="cfgAutoUpd" /> Auto-check updates</label>
           <label><input type="checkbox" id="cfgAutostart" /> Start with Windows</label>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">
           <button class="ctl primary" id="saveCfgBtn">Save Settings</button>
-          <button class="ctl" id="syncObsBtn">Sync Obsidian</button>
           <a class="ctl" href="/api/export.csv" download="worklog-export.csv" style="text-decoration:none;">Export CSV</a>
+        </div>
+      </div>
+
+      <div class="bento">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Software Updates <span class="dot-tag mono" id="verTag">v1.3.0</span></h2>
+            <div class="card-sub" id="updStatus">Automatic GitHub Release updater</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="ctl" id="chkUpdBtn">Check for Updates</button>
+            <button class="ctl primary" id="instUpdBtn" style="display:none;">Install Update &amp; Restart</button>
+          </div>
         </div>
       </div>
     </div>
@@ -815,18 +828,32 @@
     }
 
     function populateSettingsForm() {
-      if (!DATA || !DATA.config || settingsLoaded) return;
+      if (!DATA || !DATA.config) return;
+      if (DATA.appVersion) document.getElementById("verTag").textContent = "v" + DATA.appVersion;
+      const upd = DATA.updateInfo || {};
+      const stEl = document.getElementById("updStatus");
+      const instBtn = document.getElementById("instUpdBtn");
+      if (upd.updateAvailable) {
+        stEl.textContent = "New version v" + upd.latestVersion + " is ready to install!";
+        stEl.style.color = "var(--gold)";
+        instBtn.style.display = "inline-block";
+      } else if (upd.checkedAt) {
+        stEl.textContent = "Up to date (v" + (DATA.appVersion || "1.3.0") + ") · Checked " + upd.checkedAt;
+        stEl.style.color = "var(--muted)";
+        instBtn.style.display = "none";
+      }
+      if (settingsLoaded) return;
       settingsLoaded = true;
       document.getElementById("cfgGoal").value = DATA.config.dailyGoalHours;
       document.getElementById("cfgIdle").value = DATA.config.idleThresholdSeconds;
       document.getElementById("cfgLead").value = DATA.config.meetingLeadMinutes || 10;
       document.getElementById("cfgUnread").value = DATA.config.unreadAlertMinutes || 5;
       document.getElementById("cfgTheme").value = DATA.config.heatmapTheme || "anime-gear5";
-      document.getElementById("cfgVault").value = DATA.config.obsidianVaultPath || "";
       document.getElementById("cfgClicks").checked = !!DATA.config.trackClicks;
       document.getElementById("cfgKeys").checked = !!DATA.config.trackKeyCount;
       document.getElementById("cfgMtRem").checked = DATA.config.enableMeetingReminders !== false;
       document.getElementById("cfgUnreadRem").checked = DATA.config.enableUnreadAlerts !== false;
+      document.getElementById("cfgAutoUpd").checked = DATA.config.autoCheckUpdates !== false;
       document.getElementById("cfgAutostart").checked = !!DATA.config.startWithWindows;
     }
 
@@ -873,6 +900,13 @@
         badge.className = "badge " + (DATA.paused ? "badge-warn" : "badge-ok");
         document.getElementById("liveTxt").textContent = (DATA.paused ? "Paused · " : "Live · ") + DATA.generatedAt.slice(11);
         document.getElementById("pauseBtn").textContent = DATA.paused ? "Resume" : "Pause";
+        const topUpd = document.getElementById("topUpdateBtn");
+        if (DATA.updateInfo && DATA.updateInfo.updateAvailable) {
+          topUpd.style.display = "inline-block";
+          topUpd.textContent = "⬆ Update v" + DATA.updateInfo.latestVersion;
+        } else {
+          topUpd.style.display = "none";
+        }
         populateSelectors();
         renderActiveTab();
       } catch (err) { console.error(err); }
@@ -939,11 +973,11 @@
         meetingLeadMinutes: Number(document.getElementById("cfgLead").value) || 10,
         unreadAlertMinutes: Number(document.getElementById("cfgUnread").value) || 5,
         heatmapTheme: document.getElementById("cfgTheme").value,
-        obsidianVaultPath: document.getElementById("cfgVault").value.trim(),
         trackClicks: document.getElementById("cfgClicks").checked,
         trackKeyCount: document.getElementById("cfgKeys").checked,
         enableMeetingReminders: document.getElementById("cfgMtRem").checked,
         enableUnreadAlerts: document.getElementById("cfgUnreadRem").checked,
+        autoCheckUpdates: document.getElementById("cfgAutoUpd").checked,
         startWithWindows: document.getElementById("cfgAutostart").checked
       });
       document.getElementById("saveMsg").textContent = "Saved";
@@ -951,10 +985,19 @@
       fetchLiveData();
     });
 
-    document.getElementById("syncObsBtn").addEventListener("click", async () => {
-      const j = await postJson("/api/obsidian");
-      document.getElementById("saveMsg").textContent = "Synced " + (j.exportedDays || 0) + " days";
+    async function runUpdateInstall() {
+      document.getElementById("updStatus").textContent = "Downloading and installing update...";
+      const res = await postJson("/api/update/install");
+      if (!res.ok) document.getElementById("updStatus").textContent = res.error || "Update failed.";
+    }
+    document.getElementById("topUpdateBtn").addEventListener("click", () => { switchTab("settings"); });
+    document.getElementById("chkUpdBtn").addEventListener("click", async () => {
+      document.getElementById("updStatus").textContent = "Checking GitHub Releases...";
+      const info = await postJson("/api/update/check");
+      if (DATA) DATA.updateInfo = info;
+      populateSettingsForm();
     });
+    document.getElementById("instUpdBtn").addEventListener("click", runUpdateInstall);
 
     fetchLiveData();
     setInterval(fetchLiveData, 4000);

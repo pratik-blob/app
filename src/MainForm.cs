@@ -34,6 +34,7 @@ namespace WorklogDesktop
             ContextMenuStrip trayMenu = new ContextMenuStrip();
             trayMenu.Items.Add("Open Worklog Dashboard", null, delegate { OpenDashboardWindow(); });
             trayMenu.Items.Add("Pause / Resume Tracking", null, delegate { OnTogglePause(); });
+            trayMenu.Items.Add("Check for Updates", null, delegate { OnCheckUpdates(); });
             trayMenu.Items.Add("Export CSV", null, delegate { OnExportCsv(); });
             trayMenu.Items.Add(new ToolStripSeparator());
             trayMenu.Items.Add("Quit Worklog", null, delegate { QuitApp(); });
@@ -54,6 +55,10 @@ namespace WorklogDesktop
                     if (_tray != null) _tray.ShowBalloonTip(5000, title, body, ToolTipIcon.Info);
                 }
                 catch { }
+            };
+            _engine.UpdateInstallRequested += delegate
+            {
+                try { BeginInvoke(new MethodInvoker(QuitApp)); } catch { }
             };
 
             _openSignal = new EventWaitHandle(false, EventResetMode.AutoReset, Program.OpenSignalName);
@@ -125,6 +130,23 @@ namespace WorklogDesktop
         {
             bool paused = _engine.TogglePause();
             _tray.Text = paused ? "Worklog (Paused)" : "Worklog (Active)";
+        }
+
+        private void OnCheckUpdates()
+        {
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                UpdateInfo info = _engine.CheckUpdatesNow();
+                if (_tray == null) return;
+                if (info.updateAvailable)
+                {
+                    _tray.ShowBalloonTip(5000, "Worklog Update Available (v" + info.latestVersion + ")", "Open Dashboard -> Settings to install & restart.", ToolTipIcon.Info);
+                }
+                else
+                {
+                    _tray.ShowBalloonTip(3000, "Worklog Up to Date", "Running latest version v" + AppInfo.Version, ToolTipIcon.Info);
+                }
+            });
         }
 
         private void OnExportCsv()

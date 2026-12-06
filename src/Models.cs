@@ -3,10 +3,15 @@ using System.Collections.Generic;
 
 namespace WorklogDesktop
 {
+    public static class AppInfo
+    {
+        public const string Version = "1.3.0";
+        public const string RepoSlug = "pratik-blob/app";
+    }
+
     public class AppConfig
     {
         public string dataDir { get; set; }
-        public string obsidianVaultPath { get; set; }
         public int pollIntervalMs { get; set; }
         public int idleThresholdSeconds { get; set; }
         public int saveIntervalSeconds { get; set; }
@@ -18,6 +23,7 @@ namespace WorklogDesktop
         public int meetingLeadMinutes { get; set; }
         public bool enableUnreadAlerts { get; set; }
         public int unreadAlertMinutes { get; set; }
+        public bool autoCheckUpdates { get; set; }
         public string heatmapTheme { get; set; }
         public int preferredPort { get; set; }
         public List<string> ignoredApps { get; set; }
@@ -28,7 +34,6 @@ namespace WorklogDesktop
         public AppConfig()
         {
             dataDir = "";
-            obsidianVaultPath = "";
             pollIntervalMs = 1000;
             idleThresholdSeconds = 180;
             saveIntervalSeconds = 10;
@@ -40,6 +45,7 @@ namespace WorklogDesktop
             meetingLeadMinutes = 10;
             enableUnreadAlerts = true;
             unreadAlertMinutes = 5;
+            autoCheckUpdates = true;
             heatmapTheme = "anime-gear5";
             preferredPort = 48210;
             ignoredApps = new List<string> { "LockApp", "ScreenClippingHost", "SearchHost", "ShellExperienceHost" };

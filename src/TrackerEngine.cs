@@ -43,7 +43,9 @@ namespace WorklogDesktop
         private System.Windows.Forms.Timer _pollTimer;
         private DateTime _lastSaveUtc = DateTime.UtcNow;
         private DateTime _lastCheckUtc = DateTime.MinValue;
-        private DateTime _lastObsidianUtc = DateTime.UtcNow;
+        private DateTime _lastUpdateCheckUtc = DateTime.MinValue;
+        private UpdateInfo _updateInfo = new UpdateInfo();
+        private bool _updateNotified;
 
         private IntPtr _mouseHook = IntPtr.Zero;
         private IntPtr _keyboardHook = IntPtr.Zero;
@@ -57,6 +59,7 @@ namespace WorklogDesktop
         private int _pendingKeystrokes;
 
         public event Action<string, string> ReminderTriggered;
+        public event Action UpdateInstallRequested;
 
         public TrackerEngine(StorageService storage)
         {
@@ -81,6 +84,14 @@ namespace WorklogDesktop
                 SystemEvents.SessionSwitch += OnSessionSwitch;
                 SystemEvents.PowerModeChanged += OnPowerModeChanged;
                 SystemEvents.SessionEnding += OnSessionEnding;
+                if (_config.autoCheckUpdates)
+                {
+                    ThreadPool.QueueUserWorkItem(delegate
+                    {
+                        Thread.Sleep(5000);
+                        CheckUpdatesNow();
+                    });
+                }
             }
 
             SampleOnce();
@@ -538,6 +549,7 @@ namespace WorklogDesktop
                 }
                 if (incoming.ContainsKey("enableMeetingReminders")) _config.enableMeetingReminders = Convert.ToBoolean(incoming["enableMeetingReminders"]);
                 if (incoming.ContainsKey("enableUnreadAlerts")) _config.enableUnreadAlerts = Convert.ToBoolean(incoming["enableUnreadAlerts"]);
+                if (incoming.ContainsKey("autoCheckUpdates")) _config.autoCheckUpdates = Convert.ToBoolean(incoming["autoCheckUpdates"]);
                 if (incoming.ContainsKey("heatmapTheme"))
                 {
                     string t = Convert.ToString(incoming["heatmapTheme"]);
@@ -545,7 +557,6 @@ namespace WorklogDesktop
                 }
                 if (incoming.ContainsKey("trackClicks")) _config.trackClicks = Convert.ToBoolean(incoming["trackClicks"]);
                 if (incoming.ContainsKey("trackKeyCount")) _config.trackKeyCount = Convert.ToBoolean(incoming["trackKeyCount"]);
-                if (incoming.ContainsKey("obsidianVaultPath")) _config.obsidianVaultPath = (Convert.ToString(incoming["obsidianVaultPath"]) ?? "").Trim();
                 if (incoming.ContainsKey("startWithWindows"))
                 {
                     autostartVal = Convert.ToBoolean(incoming["startWithWindows"]);
@@ -583,17 +594,53 @@ namespace WorklogDesktop
 
         public bool TogglePause() { _isPaused = !_isPaused; return _isPaused; }
 
-        public int SyncObsidianNow()
+        public UpdateInfo CheckUpdatesNow()
         {
-            List<DailySummary> days;
-            AppConfig cfg;
+            UpdateInfo info = AutoUpdater.CheckForUpdate();
             lock (_lock)
             {
-                _storage.SaveDaily(_today);
-                days = _storage.LoadAllDaily(_today);
-                cfg = GetConfigCopy();
+                _updateInfo = info;
+                _lastUpdateCheckUtc = DateTime.UtcNow;
             }
-            return ObsidianExporter.ExportVault(cfg.obsidianVaultPath, days, cfg);
+            if (info.updateAvailable && !_updateNotified)
+            {
+                _updateNotified = true;
+                if (ReminderTriggered != null)
+                {
+                    ReminderTriggered("Update Available: v" + info.latestVersion, "Open Worklog Settings or click the banner to install.");
+                }
+            }
+            return info;
+        }
+
+        public string CheckUpdatesJson()
+        {
+            return _json.Serialize(CheckUpdatesNow());
+        }
+
+        public bool StartUpdateInstall(out string errorMsg)
+        {
+            UpdateInfo info;
+            lock (_lock) { info = _updateInfo; }
+            if (info == null || !info.updateAvailable || string.IsNullOrEmpty(info.downloadUrl))
+            {
+                info = CheckUpdatesNow();
+            }
+            if (!info.updateAvailable)
+            {
+                errorMsg = "You are already on the latest version (v" + AppInfo.Version + ").";
+                return false;
+            }
+            bool ok = AutoUpdater.DownloadAndLaunchInstaller(info, out errorMsg);
+            if (ok && UpdateInstallRequested != null)
+            {
+                ThreadPool.QueueUserWorkItem(delegate
+                {
+                    Thread.Sleep(500);
+                    if (UpdateInstallRequested != null) UpdateInstallRequested();
+                });
+            }
+            return ok;
         }
 
         public string BuildCsv()
@@ -691,6 +738,7 @@ namespace WorklogDesktop
 
             var payload = new Dictionary<string, object>
             {
+                { "appVersion", AppInfo.Version },
                 { "generatedAt", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") },
                 { "todayStr", todayStr },
                 { "paused", paused },
@@ -698,6 +746,7 @@ namespace WorklogDesktop
                 { "heatmapTheme", cfg.heatmapTheme },
                 { "streaks", streaks },
                 { "config", cfg },
+                { "updateInfo", _updateInfo },
                 { "timer", timerState },
                 { "meetings", meetings },
                 { "unreadAlerts", alerts },
@@ -740,10 +789,10 @@ namespace WorklogDesktop
                 SaveNow();
                 _lastSaveUtc = utcNow;
             }
-            if (!string.IsNullOrWhiteSpace(_config.obsidianVaultPath) && (utcNow - _lastObsidianUtc).TotalSeconds >= 60)
+            if (_config.autoCheckUpdates && _lastUpdateCheckUtc != DateTime.MinValue && (utcNow - _lastUpdateCheckUtc).TotalHours >= 6)
             {
-                SyncObsidianNow();
-                _lastObsidianUtc = utcNow;
+                _lastUpdateCheckUtc = utcNow;
+                ThreadPool.QueueUserWorkItem(delegate { CheckUpdatesNow(); });
             }
         }
 
@@ -945,7 +994,6 @@ namespace WorklogDesktop
                 AddMilestone(label, nowIso);
                 _storage.SaveDaily(_today);
             }
-            if (!string.IsNullOrWhiteSpace(_config.obsidianVaultPath)) SyncObsidianNow();
         }
 
         public void Dispose()
