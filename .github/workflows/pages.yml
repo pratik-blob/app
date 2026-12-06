@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -18,7 +18,49 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      use_actions_pages: ${{ steps.check.outputs.use_actions_pages }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Publish docs to gh-pages branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git subtree split --prefix docs -b gh-pages-tmp
+          git push origin gh-pages-tmp:gh-pages --force
+
+      - name: Check GitHub Pages configuration
+        id: check
+        run: |
+          STATUS=$(curl -s -o /tmp/pages.json -w "%{http_code}" \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages")
+          BUILD_TYPE="none"
+          if [ "$STATUS" = "200" ]; then
+            BUILD_TYPE=$(jq -r '.build_type // "none"' /tmp/pages.json)
+          fi
+          echo "Pages API status=$STATUS build_type=$BUILD_TYPE"
+          if [ "$BUILD_TYPE" = "workflow" ]; then
+            echo "use_actions_pages=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "use_actions_pages=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Published \`docs/\` to \`gh-pages\` branch"
+              echo "To enable the live download page at \`https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/\`:"
+              echo "1. Open **Settings -> Pages** in GitHub."
+              echo "2. Set **Source** to **Deploy from a branch** (\`gh-pages\` / \`/(root)\`) or **GitHub Actions**."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  deploy_pages:
+    needs: prepare
+    if: needs.prepare.outputs.use_actions_pages == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -26,8 +68,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: "docs"
