@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
-using System.Runtime.InteropServices;
+using System.Net;
+using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -26,6 +27,7 @@ namespace WorklogDesktop
 
         private AppConfig _config;
         private DailySummary _today;
+        private List<NoteItem> _notes;
         private List<MeetingItem> _meetings;
         private string _currentDate;
         private string _lastAppName;
@@ -36,14 +38,11 @@ namespace WorklogDesktop
         private bool _isPaused;
         private bool _disposed;
 
-        private string _timerTask = "";
-        private string _timerProject = "Deep Work";
-        private DateTime _timerStartedAt = DateTime.MinValue;
-
         private System.Windows.Forms.Timer _pollTimer;
         private DateTime _lastSaveUtc = DateTime.UtcNow;
         private DateTime _lastCheckUtc = DateTime.MinValue;
         private DateTime _lastUpdateCheckUtc = DateTime.MinValue;
+        private DateTime _lastCalSyncUtc = DateTime.MinValue;
         private UpdateInfo _updateInfo = new UpdateInfo();
         private bool _updateNotified;
 
@@ -67,13 +66,14 @@ namespace WorklogDesktop
             _json = new JavaScriptSerializer();
             _json.MaxJsonLength = 64 * 1024 * 1024;
             _config = _storage.LoadConfig();
+            _notes = _storage.LoadNotes();
             _meetings = _storage.LoadMeetings();
 
             LoadOrCreateToday();
             string nowIso = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss");
             _storage.AppendRawEvent(_currentDate, "session_start", "Worklog Started", "", "", nowIso);
             AddMilestone("Session Started", nowIso);
-            _storage.AppendLog("WorklogDesktop started.");
+            _storage.AppendLog("WorklogDesktop started (v" + AppInfo.Version + ").");
         }
 
         public void Start(bool installHooks)
@@ -84,14 +84,12 @@ namespace WorklogDesktop
                 SystemEvents.SessionSwitch += OnSessionSwitch;
                 SystemEvents.PowerModeChanged += OnPowerModeChanged;
                 SystemEvents.SessionEnding += OnSessionEnding;
-                if (_config.autoCheckUpdates)
+                ThreadPool.QueueUserWorkItem(delegate
                 {
-                    ThreadPool.QueueUserWorkItem(delegate
-                    {
-                        Thread.Sleep(5000);
-                        CheckUpdatesNow();
-                    });
-                }
+                    Thread.Sleep(4000);
+                    SyncCalendars();
+                    if (_config.autoCheckUpdates) CheckUpdatesNow();
+                });
             }
 
             SampleOnce();
@@ -150,11 +148,7 @@ namespace WorklogDesktop
                 if (_config.ignoredApps != null && _config.ignoredApps.Contains(procName)) return;
                 if (IsSensitiveTitle(title)) title = "(Private / Masked Window)";
 
-                // Clear unread alert if user opened that app
-                if (_unreadAlerts.ContainsKey(appName))
-                {
-                    _unreadAlerts.Remove(appName);
-                }
+                if (_unreadAlerts.ContainsKey(appName)) _unreadAlerts.Remove(appName);
 
                 bool isNewLaunch = !string.IsNullOrEmpty(procKey) && _seenProcessKeys.Add(procKey);
                 bool appChanged = resumed || !string.Equals(_lastAppName, appName, StringComparison.OrdinalIgnoreCase);
@@ -163,12 +157,7 @@ namespace WorklogDesktop
                 AppStats appStats;
                 if (!_today.apps.TryGetValue(appName, out appStats))
                 {
-                    appStats = new AppStats
-                    {
-                        appName = appName,
-                        processName = procName,
-                        category = ResolveCategory(appName)
-                    };
+                    appStats = new AppStats { appName = appName, processName = procName, category = ResolveCategory(appName) };
                     _today.apps[appName] = appStats;
                 }
                 if (string.IsNullOrEmpty(appStats.category)) appStats.category = ResolveCategory(appName);
@@ -225,21 +214,27 @@ namespace WorklogDesktop
             return "Other";
         }
 
+        private static bool MeetingAppliesOnDate(MeetingItem m, DateTime d)
+        {
+            string rec = (m.recurrence ?? "once").ToLowerInvariant();
+            if (rec == "daily") return true;
+            if (rec == "weekly") return (int)d.DayOfWeek == m.dayOfWeek;
+            if (rec == "monthly") return d.Day == m.dayOfMonth;
+            return string.Equals(m.date, d.ToString("yyyy-MM-dd"), StringComparison.Ordinal);
+        }
+
         private void CheckMeetingsAndBadges()
         {
             List<KeyValuePair<string, string>> notifications = new List<KeyValuePair<string, string>>();
             DateTime now = DateTime.Now;
             string todayStr = now.ToString("yyyy-MM-dd");
 
-            bool checkAlerts;
-            bool checkMeetings;
-            int leadDefault;
+            bool checkAlerts, checkMeetings;
             int unreadWaitMins;
             lock (_lock)
             {
                 checkAlerts = _config.enableUnreadAlerts;
                 checkMeetings = _config.enableMeetingReminders;
-                leadDefault = Math.Max(1, _config.meetingLeadMinutes);
                 unreadWaitMins = Math.Max(1, _config.unreadAlertMinutes);
             }
 
@@ -250,23 +245,31 @@ namespace WorklogDesktop
                 {
                     foreach (MeetingItem m in _meetings)
                     {
-                        if (m.done || !string.Equals(m.date, todayStr, StringComparison.Ordinal)) continue;
+                        if (!MeetingAppliesOnDate(m, now)) continue;
                         DateTime mt;
-                        if (!DateTime.TryParseExact(m.date + " " + m.time, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out mt))
+                        if (!DateTime.TryParseExact(todayStr + " " + m.time, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out mt))
                             continue;
                         double minsLeft = (mt - now).TotalMinutes;
-                        int lead = m.leadMinutes > 0 ? m.leadMinutes : leadDefault;
-                        if (!m.remindedLead && minsLeft <= lead && minsLeft > 0)
+
+                        if (!string.Equals(m.reminded15Date, todayStr, StringComparison.Ordinal) && minsLeft <= 15.0 && minsLeft > 5.0)
                         {
-                            m.remindedLead = true;
+                            m.reminded15Date = todayStr;
                             meetingsChanged = true;
                             notifications.Add(new KeyValuePair<string, string>(
-                                "Upcoming Meeting (" + Math.Ceiling(minsLeft) + "m)",
+                                "Meeting in " + Math.Ceiling(minsLeft) + " min",
                                 m.title + (!string.IsNullOrEmpty(m.app) ? " · " + m.app : "")));
                         }
-                        if (!m.remindedStart && minsLeft <= 0 && minsLeft >= -5)
+                        if (!string.Equals(m.reminded5Date, todayStr, StringComparison.Ordinal) && minsLeft <= 5.0 && minsLeft > 0.0)
                         {
-                            m.remindedStart = true;
+                            m.reminded5Date = todayStr;
+                            meetingsChanged = true;
+                            notifications.Add(new KeyValuePair<string, string>(
+                                "Meeting in " + Math.Ceiling(minsLeft) + " min!",
+                                m.title + (!string.IsNullOrEmpty(m.app) ? " · Ready in " + m.app : "")));
+                        }
+                        if (!string.Equals(m.remindedStartDate, todayStr, StringComparison.Ordinal) && minsLeft <= 0.0 && minsLeft >= -3.0)
+                        {
+                            m.remindedStartDate = todayStr;
                             meetingsChanged = true;
                             notifications.Add(new KeyValuePair<string, string>(
                                 "Meeting Starting Now",
@@ -337,7 +340,7 @@ namespace WorklogDesktop
                                         existing.reminded = true;
                                         notifications.Add(new KeyValuePair<string, string>(
                                             "Unchecked " + friendly + " (" + existing.count + ")",
-                                            "You have unread messages/notifications waiting in " + friendly + "."));
+                                            "You have unread messages/meetings in " + friendly + "."));
                                     }
                                 }
                             }
@@ -353,93 +356,205 @@ namespace WorklogDesktop
             }
         }
 
-        public void SaveNotes(string dateStr, string notes)
+        public int SyncCalendars()
         {
-            lock (_lock)
-            {
-                if (string.Equals(dateStr, _currentDate, StringComparison.Ordinal))
-                {
-                    _today.notes = notes ?? "";
-                    _storage.SaveDaily(_today);
-                    return;
-                }
-                DailySummary d = _storage.LoadDaily(dateStr);
-                if (d != null)
-                {
-                    d.notes = notes ?? "";
-                    _storage.SaveDaily(d);
-                }
-            }
-        }
+            int added = 0;
+            List<MeetingItem> imported = new List<MeetingItem>();
 
-        public void AddOfflineEntry(string dateStr, string title, string category, int minutes, string note)
-        {
-            if (minutes <= 0) return;
-            lock (_lock)
+            // 1. Optional Classic Outlook desktop late-bound COM calendar read
+            try
             {
-                DailySummary target = string.Equals(dateStr, _currentDate, StringComparison.Ordinal) ? _today : _storage.LoadDaily(dateStr);
-                if (target == null)
+                Type olType = Type.GetTypeFromProgID("Outlook.Application");
+                if (olType != null)
                 {
-                    target = new DailySummary { date = dateStr, firstSeen = dateStr + "T09:00:00", lastSeen = dateStr + "T09:00:00" };
-                    for (int h = 0; h < 24; h++) target.hourly.Add(new HourBucket { hour = h });
-                }
-                OfflineEntry entry = new OfflineEntry
-                {
-                    id = Guid.NewGuid().ToString("N").Substring(0, 10),
-                    title = string.IsNullOrWhiteSpace(title) ? "Offline Work" : title.Trim(),
-                    category = string.IsNullOrWhiteSpace(category) ? "Offline" : category.Trim(),
-                    minutes = minutes,
-                    note = note ?? "",
-                    createdAt = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss")
-                };
-                target.offlineEntries.Add(entry);
-                target.offlineSeconds += minutes * 60;
-                target.timeline.Add(new TimelineEntry
-                {
-                    type = "offline",
-                    label = entry.title + " (" + entry.category + ")",
-                    app = "Offline",
-                    title = entry.note,
-                    start = entry.createdAt,
-                    end = entry.createdAt,
-                    seconds = minutes * 60
-                });
-                _storage.SaveDaily(target);
-            }
-        }
-
-        public void DeleteOfflineEntry(string dateStr, string id)
-        {
-            lock (_lock)
-            {
-                DailySummary target = string.Equals(dateStr, _currentDate, StringComparison.Ordinal) ? _today : _storage.LoadDaily(dateStr);
-                if (target == null || target.offlineEntries == null) return;
-                for (int i = target.offlineEntries.Count - 1; i >= 0; i--)
-                {
-                    if (string.Equals(target.offlineEntries[i].id, id, StringComparison.Ordinal))
+                    object olApp = System.Runtime.InteropServices.Marshal.GetActiveObject("Outlook.Application");
+                    if (olApp != null)
                     {
-                        int sec = target.offlineEntries[i].minutes * 60;
-                        target.offlineSeconds = Math.Max(0, target.offlineSeconds - sec);
-                        target.offlineEntries.RemoveAt(i);
-                        break;
+                        object ns = olApp.GetType().InvokeMember("GetNamespace", BindingFlags.InvokeMethod, null, olApp, new object[] { "MAPI" });
+                        object folder = ns.GetType().InvokeMember("GetDefaultFolder", BindingFlags.InvokeMethod, null, ns, new object[] { 9 }); // olFolderCalendar
+                        object items = folder.GetType().InvokeMember("Items", BindingFlags.GetProperty, null, folder, null);
+                        items.GetType().InvokeMember("IncludeRecurrences", BindingFlags.SetProperty, null, items, new object[] { true });
+                        items.GetType().InvokeMember("Sort", BindingFlags.InvokeMethod, null, items, new object[] { "[Start]" });
+                        string filter = string.Format("[Start] >= '{0}' AND [Start] <= '{1}'",
+                            DateTime.Today.ToString("g"), DateTime.Today.AddDays(31).ToString("g"));
+                        object restricted = items.GetType().InvokeMember("Restrict", BindingFlags.InvokeMethod, null, items, new object[] { filter });
+                        int count = Convert.ToInt32(restricted.GetType().InvokeMember("Count", BindingFlags.GetProperty, null, restricted, null));
+                        for (int i = 1; i <= Math.Min(count, 80); i++)
+                        {
+                            object appt = restricted.GetType().InvokeMember("Item", BindingFlags.InvokeMethod, null, restricted, new object[] { i });
+                            string subj = Convert.ToString(appt.GetType().InvokeMember("Subject", BindingFlags.GetProperty, null, appt, null)) ?? "Meeting";
+                            DateTime start = Convert.ToDateTime(appt.GetType().InvokeMember("Start", BindingFlags.GetProperty, null, appt, null));
+                            imported.Add(new MeetingItem
+                            {
+                                id = "ol_" + start.ToString("yyyyMMddHHmm") + "_" + Math.Abs(subj.GetHashCode()),
+                                date = start.ToString("yyyy-MM-dd"),
+                                time = start.ToString("HH:mm"),
+                                title = subj,
+                                app = "Microsoft Teams",
+                                recurrence = "once",
+                                dayOfWeek = (int)start.DayOfWeek,
+                                dayOfMonth = start.Day,
+                                source = "outlook"
+                            });
+                        }
                     }
                 }
-                _storage.SaveDaily(target);
+            }
+            catch { }
+
+            // 2. Optional ICS calendar URL (Teams / Outlook / Google Calendar)
+            string icsUrl;
+            lock (_lock) { icsUrl = _config.icsCalendarUrl; }
+            if (!string.IsNullOrWhiteSpace(icsUrl))
+            {
+                try
+                {
+                    ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072 | SecurityProtocolType.Tls;
+                    string url = icsUrl.Trim().Replace("webcal://", "https://");
+                    using (WebClient wc = new WebClient())
+                    {
+                        wc.Encoding = Encoding.UTF8;
+                        string ics = wc.DownloadString(url);
+                        imported.AddRange(ParseIcsEvents(ics));
+                    }
+                }
+                catch { }
+            }
+
+            if (imported.Count > 0)
+            {
+                lock (_lock)
+                {
+                    _meetings.RemoveAll(delegate(MeetingItem m) { return m.source == "outlook" || m.source == "ics"; });
+                    _meetings.AddRange(imported);
+                    added = imported.Count;
+                    _storage.SaveMeetings(_meetings);
+                }
+            }
+            return added;
+        }
+
+        private static List<MeetingItem> ParseIcsEvents(string ics)
+        {
+            List<MeetingItem> list = new List<MeetingItem>();
+            if (string.IsNullOrEmpty(ics)) return list;
+            string unfolded = Regex.Replace(ics, @"\r?\n[ \t]", "");
+            string[] blocks = unfolded.Split(new[] { "BEGIN:VEVENT" }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (string blk in blocks)
+            {
+                int end = blk.IndexOf("END:VEVENT", StringComparison.Ordinal);
+                if (end < 0) continue;
+                string ev = blk.Substring(0, end);
+                string summary = ExtractIcsField(ev, "SUMMARY");
+                string dtStart = ExtractIcsField(ev, "DTSTART");
+                string rrule = ExtractIcsField(ev, "RRULE");
+                if (string.IsNullOrEmpty(summary) || string.IsNullOrEmpty(dtStart)) continue;
+
+                DateTime dt;
+                if (!TryParseIcsDate(dtStart, out dt)) continue;
+                string rec = "once";
+                if (rrule.IndexOf("FREQ=WEEKLY", StringComparison.OrdinalIgnoreCase) >= 0) rec = "weekly";
+                else if (rrule.IndexOf("FREQ=MONTHLY", StringComparison.OrdinalIgnoreCase) >= 0) rec = "monthly";
+                else if (rrule.IndexOf("FREQ=DAILY", StringComparison.OrdinalIgnoreCase) >= 0) rec = "daily";
+
+                if (rec == "once" && dt.Date < DateTime.Today.AddDays(-7)) continue;
+
+                list.Add(new MeetingItem
+                {
+                    id = "ics_" + dt.ToString("yyyyMMddHHmm") + "_" + Math.Abs(summary.GetHashCode()),
+                    date = dt.ToString("yyyy-MM-dd"),
+                    time = dt.ToString("HH:mm"),
+                    title = summary.Replace(@"\,", ",").Replace(@"\;", ";"),
+                    app = "Microsoft Teams",
+                    recurrence = rec,
+                    dayOfWeek = (int)dt.DayOfWeek,
+                    dayOfMonth = dt.Day,
+                    source = "ics"
+                });
+            }
+            return list;
+        }
+
+        private static string ExtractIcsField(string ev, string field)
+        {
+            Match m = Regex.Match(ev, @"^" + field + @"(?:;[^:]*)?:(.*)$", RegexOptions.Multiline | RegexOptions.IgnoreCase);
+            return m.Success ? m.Groups[1].Value.Trim() : "";
+        }
+
+        private static bool TryParseIcsDate(string val, out DateTime dt)
+        {
+            dt = DateTime.MinValue;
+            string clean = val.Trim();
+            bool utc = clean.EndsWith("Z", StringComparison.OrdinalIgnoreCase);
+            clean = clean.TrimEnd('Z', 'z');
+            if (DateTime.TryParseExact(clean, "yyyyMMdd'T'HHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out dt))
+            {
+                if (utc) dt = DateTime.SpecifyKind(dt, DateTimeKind.Utc).ToLocalTime();
+                return true;
+            }
+            return DateTime.TryParseExact(clean, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out dt);
+        }
+
+        public NoteItem SaveNoteItem(string id, string title, string content, string tag, bool pinned)
+        {
+            string nowIso = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+            lock (_lock)
+            {
+                NoteItem item = null;
+                if (!string.IsNullOrEmpty(id))
+                {
+                    foreach (NoteItem n in _notes)
+                    {
+                        if (string.Equals(n.id, id, StringComparison.Ordinal)) { item = n; break; }
+                    }
+                }
+                if (item == null)
+                {
+                    item = new NoteItem
+                    {
+                        id = Guid.NewGuid().ToString("N").Substring(0, 10),
+                        createdAt = nowIso
+                    };
+                    _notes.Insert(0, item);
+                }
+                item.title = string.IsNullOrWhiteSpace(title) ? "Untitled Note" : title.Trim();
+                item.content = content ?? "";
+                item.tag = string.IsNullOrWhiteSpace(tag) ? "General" : tag.Trim();
+                item.pinned = pinned;
+                item.updatedAt = nowIso;
+                _storage.SaveNotesList(_notes);
+                return item;
             }
         }
 
-        public void AddMeeting(string dateStr, string timeStr, string title, string app, int leadMinutes)
+        public void DeleteNoteItem(string id)
         {
+            lock (_lock)
+            {
+                _notes.RemoveAll(delegate(NoteItem n) { return string.Equals(n.id, id, StringComparison.Ordinal); });
+                _storage.SaveNotesList(_notes);
+            }
+        }
+
+        public void AddMeeting(string dateStr, string timeStr, string title, string app, string recurrence, int dayOfWeek, int dayOfMonth)
+        {
+            DateTime d;
+            if (!DateTime.TryParseExact(dateStr ?? "", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out d))
+                d = DateTime.Today;
+
             lock (_lock)
             {
                 _meetings.Add(new MeetingItem
                 {
                     id = Guid.NewGuid().ToString("N").Substring(0, 10),
-                    date = string.IsNullOrWhiteSpace(dateStr) ? _currentDate : dateStr.Trim(),
-                    time = string.IsNullOrWhiteSpace(timeStr) ? DateTime.Now.AddMinutes(30).ToString("HH:mm") : timeStr.Trim(),
-                    title = string.IsNullOrWhiteSpace(title) ? "Team Meeting" : title.Trim(),
-                    app = app ?? "Microsoft Teams",
-                    leadMinutes = leadMinutes > 0 ? leadMinutes : _config.meetingLeadMinutes
+                    date = d.ToString("yyyy-MM-dd"),
+                    time = string.IsNullOrWhiteSpace(timeStr) ? DateTime.Now.AddMinutes(20).ToString("HH:mm") : timeStr.Trim(),
+                    title = string.IsNullOrWhiteSpace(title) ? "Teams Meeting" : title.Trim(),
+                    app = string.IsNullOrWhiteSpace(app) ? "Microsoft Teams" : app.Trim(),
+                    recurrence = string.IsNullOrWhiteSpace(recurrence) ? "once" : recurrence.Trim().ToLowerInvariant(),
+                    dayOfWeek = dayOfWeek >= 0 && dayOfWeek <= 6 ? dayOfWeek : (int)d.DayOfWeek,
+                    dayOfMonth = dayOfMonth >= 1 && dayOfMonth <= 31 ? dayOfMonth : d.Day,
+                    source = "manual"
                 });
                 _storage.SaveMeetings(_meetings);
             }
@@ -454,70 +569,9 @@ namespace WorklogDesktop
             }
         }
 
-        public void ToggleMeetingDone(string id)
-        {
-            lock (_lock)
-            {
-                foreach (MeetingItem m in _meetings)
-                {
-                    if (string.Equals(m.id, id, StringComparison.Ordinal)) { m.done = !m.done; break; }
-                }
-                _storage.SaveMeetings(_meetings);
-            }
-        }
-
-        public void StartTimer(string task, string project)
-        {
-            lock (_lock)
-            {
-                if (_timerStartedAt != DateTime.MinValue) StopTimerInternal();
-                _timerTask = string.IsNullOrWhiteSpace(task) ? "Focus Session" : task.Trim();
-                _timerProject = string.IsNullOrWhiteSpace(project) ? "General" : project.Trim();
-                _timerStartedAt = DateTime.Now;
-            }
-        }
-
-        public void StopTimer()
-        {
-            lock (_lock)
-            {
-                StopTimerInternal();
-                _storage.SaveDaily(_today);
-            }
-        }
-
-        private void StopTimerInternal()
-        {
-            if (_timerStartedAt == DateTime.MinValue) return;
-            DateTime end = DateTime.Now;
-            int sec = Math.Max(1, (int)Math.Round((end - _timerStartedAt).TotalSeconds));
-            _today.clockifyEntries.Add(new ClockifyEntry
-            {
-                id = Guid.NewGuid().ToString("N").Substring(0, 10),
-                task = _timerTask,
-                project = _timerProject,
-                start = _timerStartedAt.ToString("yyyy-MM-ddTHH:mm:ss"),
-                end = end.ToString("yyyy-MM-ddTHH:mm:ss"),
-                seconds = sec
-            });
-            _timerTask = "";
-            _timerStartedAt = DateTime.MinValue;
-        }
-
-        public void SaveNow()
-        {
-            lock (_lock) { _storage.SaveDaily(_today); }
-        }
-
-        public AppConfig GetConfigCopy()
-        {
-            lock (_lock) { return _json.Deserialize<AppConfig>(_json.Serialize(_config)); }
-        }
-
-        public string GetConfigJson()
-        {
-            lock (_lock) { return _json.Serialize(_config); }
-        }
+        public void SaveNow() { lock (_lock) { _storage.SaveDaily(_today); } }
+        public AppConfig GetConfigCopy() { lock (_lock) { return _json.Deserialize<AppConfig>(_json.Serialize(_config)); } }
+        public string GetConfigJson() { lock (_lock) { return _json.Serialize(_config); } }
 
         public void UpdateConfigFromJson(string body)
         {
@@ -525,6 +579,7 @@ namespace WorklogDesktop
             if (incoming == null) return;
 
             bool autostartChanged = false, autostartVal = false;
+            bool icsChanged = false;
             lock (_lock)
             {
                 if (incoming.ContainsKey("dailyGoalHours"))
@@ -537,11 +592,6 @@ namespace WorklogDesktop
                     int idle = Convert.ToInt32(incoming["idleThresholdSeconds"]);
                     if (idle >= 30 && idle <= 3600) _config.idleThresholdSeconds = idle;
                 }
-                if (incoming.ContainsKey("meetingLeadMinutes"))
-                {
-                    int ml = Convert.ToInt32(incoming["meetingLeadMinutes"]);
-                    if (ml >= 1 && ml <= 120) _config.meetingLeadMinutes = ml;
-                }
                 if (incoming.ContainsKey("unreadAlertMinutes"))
                 {
                     int ul = Convert.ToInt32(incoming["unreadAlertMinutes"]);
@@ -550,6 +600,12 @@ namespace WorklogDesktop
                 if (incoming.ContainsKey("enableMeetingReminders")) _config.enableMeetingReminders = Convert.ToBoolean(incoming["enableMeetingReminders"]);
                 if (incoming.ContainsKey("enableUnreadAlerts")) _config.enableUnreadAlerts = Convert.ToBoolean(incoming["enableUnreadAlerts"]);
                 if (incoming.ContainsKey("autoCheckUpdates")) _config.autoCheckUpdates = Convert.ToBoolean(incoming["autoCheckUpdates"]);
+                if (incoming.ContainsKey("icsCalendarUrl"))
+                {
+                    string u = (Convert.ToString(incoming["icsCalendarUrl"]) ?? "").Trim();
+                    icsChanged = !string.Equals(_config.icsCalendarUrl, u, StringComparison.Ordinal);
+                    _config.icsCalendarUrl = u;
+                }
                 if (incoming.ContainsKey("heatmapTheme"))
                 {
                     string t = Convert.ToString(incoming["heatmapTheme"]);
@@ -566,6 +622,7 @@ namespace WorklogDesktop
                 _storage.SaveConfig(_config);
             }
             if (autostartChanged) ApplyWindowsAutostart(autostartVal);
+            if (icsChanged) ThreadPool.QueueUserWorkItem(delegate { SyncCalendars(); });
         }
 
         public static void ApplyWindowsAutostart(bool enable)
@@ -581,13 +638,13 @@ namespace WorklogDesktop
                 Type shellType = Type.GetTypeFromProgID("WScript.Shell");
                 if (shellType == null) return;
                 object shell = Activator.CreateInstance(shellType);
-                object shortcut = shellType.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, shell, new object[] { lnkPath });
+                object shortcut = shellType.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { lnkPath });
                 Type scType = shortcut.GetType();
-                scType.InvokeMember("TargetPath", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { exePath });
-                scType.InvokeMember("Arguments", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { "--minimized" });
-                scType.InvokeMember("WorkingDirectory", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { Path.GetDirectoryName(exePath) });
-                scType.InvokeMember("Description", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { "Worklog Activity Tracker" });
-                scType.InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, shortcut, null);
+                scType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, shortcut, new object[] { exePath });
+                scType.InvokeMember("Arguments", BindingFlags.SetProperty, null, shortcut, new object[] { "--minimized" });
+                scType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, shortcut, new object[] { Path.GetDirectoryName(exePath) });
+                scType.InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { "Worklog Activity Tracker" });
+                scType.InvokeMember("Save", BindingFlags.InvokeMethod, null, shortcut, null);
             }
             catch { }
         }
@@ -606,39 +663,23 @@ namespace WorklogDesktop
             {
                 _updateNotified = true;
                 if (ReminderTriggered != null)
-                {
                     ReminderTriggered("Update Available: v" + info.latestVersion, "Open Worklog Settings or click the banner to install.");
-                }
             }
             return info;
         }
 
-        public string CheckUpdatesJson()
-        {
-            return _json.Serialize(CheckUpdatesNow());
-        }
+        public string CheckUpdatesJson() { return _json.Serialize(CheckUpdatesNow()); }
 
         public bool StartUpdateInstall(out string errorMsg)
         {
             UpdateInfo info;
             lock (_lock) { info = _updateInfo; }
-            if (info == null || !info.updateAvailable || string.IsNullOrEmpty(info.downloadUrl))
-            {
-                info = CheckUpdatesNow();
-            }
-            if (!info.updateAvailable)
-            {
-                errorMsg = "You are already on the latest version (v" + AppInfo.Version + ").";
-                return false;
-            }
+            if (info == null || !info.updateAvailable || string.IsNullOrEmpty(info.downloadUrl)) info = CheckUpdatesNow();
+            if (!info.updateAvailable) { errorMsg = "Already on latest version (v" + AppInfo.Version + ")."; return false; }
             bool ok = AutoUpdater.DownloadAndLaunchInstaller(info, out errorMsg);
             if (ok && UpdateInstallRequested != null)
             {
-                ThreadPool.QueueUserWorkItem(delegate
-                {
-                    Thread.Sleep(500);
-                    if (UpdateInstallRequested != null) UpdateInstallRequested();
-                });
+                ThreadPool.QueueUserWorkItem(delegate { Thread.Sleep(500); if (UpdateInstallRequested != null) UpdateInstallRequested(); });
             }
             return ok;
         }
@@ -655,27 +696,20 @@ namespace WorklogDesktop
         {
             List<DailySummary> days;
             AppConfig cfg;
+            List<NoteItem> notes;
             List<MeetingItem> meetings;
             List<UnreadAlert> alerts;
             string todayStr;
             bool paused = _isPaused;
-            Dictionary<string, object> timerState;
 
             lock (_lock)
             {
                 todayStr = _currentDate;
                 cfg = GetConfigCopy();
                 days = _storage.LoadAllDaily(_today);
+                notes = new List<NoteItem>(_notes);
                 meetings = new List<MeetingItem>(_meetings);
                 alerts = new List<UnreadAlert>(_unreadAlerts.Values);
-                int elapsed = _timerStartedAt != DateTime.MinValue ? Math.Max(0, (int)(DateTime.Now - _timerStartedAt).TotalSeconds) : 0;
-                timerState = new Dictionary<string, object>
-                {
-                    { "running", _timerStartedAt != DateTime.MinValue },
-                    { "task", _timerTask },
-                    { "project", _timerProject },
-                    { "elapsedSeconds", elapsed }
-                };
             }
 
             StreakSummary streaks = StorageService.ComputeStreaks(days, cfg.dailyGoalHours, todayStr);
@@ -684,7 +718,6 @@ namespace WorklogDesktop
             var serializedDays = new List<Dictionary<string, object>>();
             foreach (DailySummary d in days)
             {
-                int totalSec = d.activeSeconds + d.offlineSeconds;
                 var apps = new List<Dictionary<string, object>>();
                 foreach (AppStats a in d.apps.Values)
                 {
@@ -713,10 +746,8 @@ namespace WorklogDesktop
                     { "firstSeen", d.firstSeen ?? "" },
                     { "lastSeen", d.lastSeen ?? "" },
                     { "shutdownTime", d.shutdownTime ?? "" },
-                    { "activeSeconds", totalSec },
-                    { "screenSeconds", d.activeSeconds },
-                    { "offlineSeconds", d.offlineSeconds },
-                    { "extraSeconds", Math.Max(0, totalSec - goalSec) },
+                    { "activeSeconds", d.activeSeconds },
+                    { "extraSeconds", Math.Max(0, d.activeSeconds - goalSec) },
                     { "idleSeconds", d.idleSeconds },
                     { "totalClicks", d.totalLeftClicks + d.totalRightClicks + d.totalMiddleClicks },
                     { "leftClicks", d.totalLeftClicks },
@@ -726,9 +757,6 @@ namespace WorklogDesktop
                     { "totalKeystrokes", d.totalKeystrokes },
                     { "totalAppSwitches", d.totalAppSwitches },
                     { "topApp", StorageService.GetTopAppName(d) },
-                    { "notes", d.notes ?? "" },
-                    { "offlineEntries", d.offlineEntries ?? new List<OfflineEntry>() },
-                    { "clockifyEntries", d.clockifyEntries ?? new List<ClockifyEntry>() },
                     { "apps", apps },
                     { "windows", wins },
                     { "hourly", d.hourly },
@@ -747,7 +775,7 @@ namespace WorklogDesktop
                 { "streaks", streaks },
                 { "config", cfg },
                 { "updateInfo", _updateInfo },
-                { "timer", timerState },
+                { "notesList", notes },
                 { "meetings", meetings },
                 { "unreadAlerts", alerts },
                 { "days", serializedDays }
@@ -764,6 +792,11 @@ namespace WorklogDesktop
             {
                 _lastCheckUtc = utcNow;
                 CheckMeetingsAndBadges();
+            }
+            if ((utcNow - _lastCalSyncUtc).TotalMinutes >= 15)
+            {
+                _lastCalSyncUtc = utcNow;
+                ThreadPool.QueueUserWorkItem(delegate { SyncCalendars(); });
             }
 
             if (_isPaused) return;
@@ -814,9 +847,6 @@ namespace WorklogDesktop
             {
                 if (loaded.apps == null) loaded.apps = new Dictionary<string, AppStats>(StringComparer.OrdinalIgnoreCase);
                 if (loaded.windows == null) loaded.windows = new Dictionary<string, WindowStats>();
-                if (loaded.offlineEntries == null) loaded.offlineEntries = new List<OfflineEntry>();
-                if (loaded.clockifyEntries == null) loaded.clockifyEntries = new List<ClockifyEntry>();
-                if (loaded.notes == null) loaded.notes = "";
                 if (loaded.hourly == null || loaded.hourly.Count != 24)
                 {
                     loaded.hourly = new List<HourBucket>();
@@ -988,7 +1018,6 @@ namespace WorklogDesktop
             string nowIso = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss");
             lock (_lock)
             {
-                StopTimerInternal();
                 _today.lastSeen = nowIso;
                 _today.shutdownTime = nowIso;
                 AddMilestone(label, nowIso);

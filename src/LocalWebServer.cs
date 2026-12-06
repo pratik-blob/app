@@ -56,10 +56,7 @@ namespace WorklogDesktop
                     TcpClient client = _listener.AcceptTcpClient();
                     ThreadPool.QueueUserWorkItem(delegate(object state) { HandleClient((TcpClient)state); }, client);
                 }
-                catch
-                {
-                    if (!_running) break;
-                }
+                catch { if (!_running) break; }
             }
         }
 
@@ -132,10 +129,14 @@ namespace WorklogDesktop
         private static int GetInt(Dictionary<string, object> d, string key, int def)
         {
             object v;
-            if (d.TryGetValue(key, out v) && v != null)
-            {
-                try { return Convert.ToInt32(v); } catch { }
-            }
+            if (d.TryGetValue(key, out v) && v != null) { try { return Convert.ToInt32(v); } catch { } }
+            return def;
+        }
+
+        private static bool GetBool(Dictionary<string, object> d, string key, bool def)
+        {
+            object v;
+            if (d.TryGetValue(key, out v) && v != null) { try { return Convert.ToBoolean(v); } catch { } }
             return def;
         }
 
@@ -168,29 +169,17 @@ namespace WorklogDesktop
                 SendResponse(stream, "200 OK", "application/json; charset=utf-8", string.Format("{{\"paused\":{0}}}", paused ? "true" : "false"));
                 return;
             }
-            if (method == "POST" && path == "/api/notes")
+            if (method == "POST" && path == "/api/notes/save")
             {
                 var d = ParseBody(body);
-                _engine.SaveNotes(GetStr(d, "date", DateTime.Now.ToString("yyyy-MM-dd")), GetStr(d, "notes", ""));
-                SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
+                NoteItem item = _engine.SaveNoteItem(GetStr(d, "id", ""), GetStr(d, "title", ""), GetStr(d, "content", ""), GetStr(d, "tag", "General"), GetBool(d, "pinned", false));
+                SendResponse(stream, "200 OK", "application/json; charset=utf-8", _json.Serialize(item));
                 return;
             }
-            if (method == "POST" && path == "/api/offline")
+            if (method == "POST" && path == "/api/notes/delete")
             {
                 var d = ParseBody(body);
-                _engine.AddOfflineEntry(
-                    GetStr(d, "date", DateTime.Now.ToString("yyyy-MM-dd")),
-                    GetStr(d, "title", "Offline Work"),
-                    GetStr(d, "category", "Offline"),
-                    GetInt(d, "minutes", 30),
-                    GetStr(d, "note", ""));
-                SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
-                return;
-            }
-            if (method == "POST" && path == "/api/offline/delete")
-            {
-                var d = ParseBody(body);
-                _engine.DeleteOfflineEntry(GetStr(d, "date", DateTime.Now.ToString("yyyy-MM-dd")), GetStr(d, "id", ""));
+                _engine.DeleteNoteItem(GetStr(d, "id", ""));
                 SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
                 return;
             }
@@ -199,10 +188,12 @@ namespace WorklogDesktop
                 var d = ParseBody(body);
                 _engine.AddMeeting(
                     GetStr(d, "date", DateTime.Now.ToString("yyyy-MM-dd")),
-                    GetStr(d, "time", "16:00"),
-                    GetStr(d, "title", "Meeting"),
+                    GetStr(d, "time", "16:30"),
+                    GetStr(d, "title", "Teams Meeting"),
                     GetStr(d, "app", "Microsoft Teams"),
-                    GetInt(d, "leadMinutes", 10));
+                    GetStr(d, "recurrence", "once"),
+                    GetInt(d, "dayOfWeek", -1),
+                    GetInt(d, "dayOfMonth", -1));
                 SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
                 return;
             }
@@ -213,24 +204,10 @@ namespace WorklogDesktop
                 SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
                 return;
             }
-            if (method == "POST" && path == "/api/meetings/toggle")
+            if (method == "POST" && path == "/api/meetings/sync")
             {
-                var d = ParseBody(body);
-                _engine.ToggleMeetingDone(GetStr(d, "id", ""));
-                SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
-                return;
-            }
-            if (method == "POST" && path == "/api/timer/start")
-            {
-                var d = ParseBody(body);
-                _engine.StartTimer(GetStr(d, "task", "Focus Session"), GetStr(d, "project", "Deep Work"));
-                SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
-                return;
-            }
-            if (method == "POST" && path == "/api/timer/stop")
-            {
-                _engine.StopTimer();
-                SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
+                int count = _engine.SyncCalendars();
+                SendResponse(stream, "200 OK", "application/json; charset=utf-8", string.Format("{{\"synced\":{0}}}", count));
                 return;
             }
             if (method == "POST" && path == "/api/update/check")

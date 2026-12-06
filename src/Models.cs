@@ -5,7 +5,7 @@ namespace WorklogDesktop
 {
     public static class AppInfo
     {
-        public const string Version = "1.3.0";
+        public const string Version = "1.4.0";
         public const string RepoSlug = "pratik-blob/app";
     }
 
@@ -20,10 +20,10 @@ namespace WorklogDesktop
         public bool trackKeyCount { get; set; }
         public bool startWithWindows { get; set; }
         public bool enableMeetingReminders { get; set; }
-        public int meetingLeadMinutes { get; set; }
         public bool enableUnreadAlerts { get; set; }
         public int unreadAlertMinutes { get; set; }
         public bool autoCheckUpdates { get; set; }
+        public string icsCalendarUrl { get; set; }
         public string heatmapTheme { get; set; }
         public int preferredPort { get; set; }
         public List<string> ignoredApps { get; set; }
@@ -42,10 +42,10 @@ namespace WorklogDesktop
             trackKeyCount = true;
             startWithWindows = false;
             enableMeetingReminders = true;
-            meetingLeadMinutes = 10;
             enableUnreadAlerts = true;
             unreadAlertMinutes = 5;
             autoCheckUpdates = true;
+            icsCalendarUrl = "";
             heatmapTheme = "anime-gear5";
             preferredPort = 48210;
             ignoredApps = new List<string> { "LockApp", "ScreenClippingHost", "SearchHost", "ShellExperienceHost" };
@@ -67,6 +67,7 @@ namespace WorklogDesktop
                 { "ms-teams", "Microsoft Teams" },
                 { "Teams", "Microsoft Teams" },
                 { "OUTLOOK", "Outlook" },
+                { "olk", "Outlook" },
                 { "WhatsApp", "WhatsApp" },
                 { "Spotify", "Spotify" },
                 { "Notion", "Notion" },
@@ -89,7 +90,6 @@ namespace WorklogDesktop
                 { "Discord", "Meetings & Chat" },
                 { "Outlook", "Meetings & Chat" },
                 { "WhatsApp", "Meetings & Chat" },
-                { "Obsidian", "Notes & Docs" },
                 { "Notion", "Notes & Docs" },
                 { "Figma", "Design" }
             };
@@ -147,24 +147,15 @@ namespace WorklogDesktop
         public int keystrokes { get; set; }
     }
 
-    public class OfflineEntry
+    public class NoteItem
     {
         public string id { get; set; }
         public string title { get; set; }
-        public string category { get; set; }
-        public int minutes { get; set; }
-        public string note { get; set; }
+        public string content { get; set; }
+        public string tag { get; set; }
+        public bool pinned { get; set; }
         public string createdAt { get; set; }
-    }
-
-    public class ClockifyEntry
-    {
-        public string id { get; set; }
-        public string task { get; set; }
-        public string project { get; set; }
-        public string start { get; set; }
-        public string end { get; set; }
-        public int seconds { get; set; }
+        public string updatedAt { get; set; }
     }
 
     public class MeetingItem
@@ -174,10 +165,13 @@ namespace WorklogDesktop
         public string time { get; set; }
         public string title { get; set; }
         public string app { get; set; }
-        public int leadMinutes { get; set; }
-        public bool remindedLead { get; set; }
-        public bool remindedStart { get; set; }
-        public bool done { get; set; }
+        public string recurrence { get; set; } // once, daily, weekly, monthly
+        public int dayOfWeek { get; set; }     // 0=Sun..6=Sat
+        public int dayOfMonth { get; set; }    // 1..31
+        public string source { get; set; }     // manual, outlook, ics
+        public string reminded15Date { get; set; }
+        public string reminded5Date { get; set; }
+        public string remindedStartDate { get; set; }
     }
 
     public class UnreadAlert
@@ -197,7 +191,6 @@ namespace WorklogDesktop
         public string lastSeen { get; set; }
         public string shutdownTime { get; set; }
         public int activeSeconds { get; set; }
-        public int offlineSeconds { get; set; }
         public int idleSeconds { get; set; }
         public int totalLeftClicks { get; set; }
         public int totalRightClicks { get; set; }
@@ -205,23 +198,17 @@ namespace WorklogDesktop
         public int totalScrolls { get; set; }
         public int totalKeystrokes { get; set; }
         public int totalAppSwitches { get; set; }
-        public string notes { get; set; }
         public Dictionary<string, AppStats> apps { get; set; }
         public Dictionary<string, WindowStats> windows { get; set; }
         public List<HourBucket> hourly { get; set; }
         public List<TimelineEntry> timeline { get; set; }
-        public List<OfflineEntry> offlineEntries { get; set; }
-        public List<ClockifyEntry> clockifyEntries { get; set; }
 
         public DailySummary()
         {
-            notes = "";
             apps = new Dictionary<string, AppStats>(StringComparer.OrdinalIgnoreCase);
             windows = new Dictionary<string, WindowStats>();
             hourly = new List<HourBucket>();
             timeline = new List<TimelineEntry>();
-            offlineEntries = new List<OfflineEntry>();
-            clockifyEntries = new List<ClockifyEntry>();
         }
     }
 

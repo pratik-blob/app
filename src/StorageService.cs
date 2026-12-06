@@ -13,16 +13,17 @@ namespace WorklogDesktop
         private readonly string _dataDir;
         private readonly string _configPath;
         private readonly string _meetingsPath;
+        private readonly string _notesPath;
         private readonly JavaScriptSerializer _json;
 
         public string DataDir { get { return _dataDir; } }
-        public string ConfigPath { get { return _configPath; } }
 
         public StorageService(string dataDir, string configPath)
         {
             _dataDir = dataDir;
             _configPath = configPath;
             _meetingsPath = Path.Combine(_dataDir, "meetings.json");
+            _notesPath = Path.Combine(_dataDir, "notes.json");
             _json = new JavaScriptSerializer();
             _json.MaxJsonLength = 64 * 1024 * 1024;
             EnsureDirs();
@@ -56,7 +57,6 @@ namespace WorklogDesktop
                     if (parsed.idleThresholdSeconds < 30) parsed.idleThresholdSeconds = 180;
                     if (parsed.saveIntervalSeconds < 5) parsed.saveIntervalSeconds = 10;
                     if (parsed.dailyGoalHours <= 0) parsed.dailyGoalHours = 4.0;
-                    if (parsed.meetingLeadMinutes <= 0) parsed.meetingLeadMinutes = 10;
                     if (parsed.unreadAlertMinutes <= 0) parsed.unreadAlertMinutes = 5;
                     if (string.IsNullOrEmpty(parsed.heatmapTheme)) parsed.heatmapTheme = "anime-gear5";
                     if (parsed.preferredPort <= 0) parsed.preferredPort = 48210;
@@ -82,39 +82,42 @@ namespace WorklogDesktop
             catch { }
         }
 
+        public List<NoteItem> LoadNotes()
+        {
+            if (!File.Exists(_notesPath)) return new List<NoteItem>();
+            try
+            {
+                string raw = File.ReadAllText(_notesPath, Encoding.UTF8).TrimStart('\uFEFF');
+                return _json.Deserialize<List<NoteItem>>(raw) ?? new List<NoteItem>();
+            }
+            catch { return new List<NoteItem>(); }
+        }
+
+        public void SaveNotesList(List<NoteItem> notes)
+        {
+            try { File.WriteAllText(_notesPath, _json.Serialize(notes ?? new List<NoteItem>()), Utf8NoBom); }
+            catch { }
+        }
+
         public List<MeetingItem> LoadMeetings()
         {
             if (!File.Exists(_meetingsPath)) return new List<MeetingItem>();
             try
             {
                 string raw = File.ReadAllText(_meetingsPath, Encoding.UTF8).TrimStart('\uFEFF');
-                List<MeetingItem> list = _json.Deserialize<List<MeetingItem>>(raw);
-                return list ?? new List<MeetingItem>();
+                return _json.Deserialize<List<MeetingItem>>(raw) ?? new List<MeetingItem>();
             }
-            catch
-            {
-                return new List<MeetingItem>();
-            }
+            catch { return new List<MeetingItem>(); }
         }
 
         public void SaveMeetings(List<MeetingItem> list)
         {
-            try
-            {
-                File.WriteAllText(_meetingsPath, _json.Serialize(list ?? new List<MeetingItem>()), Utf8NoBom);
-            }
+            try { File.WriteAllText(_meetingsPath, _json.Serialize(list ?? new List<MeetingItem>()), Utf8NoBom); }
             catch { }
         }
 
-        public string GetDailyPath(string dateStr)
-        {
-            return Path.Combine(_dataDir, "daily", dateStr + ".json");
-        }
-
-        public string GetRawPath(string dateStr)
-        {
-            return Path.Combine(_dataDir, "raw", dateStr + ".jsonl");
-        }
+        public string GetDailyPath(string dateStr) { return Path.Combine(_dataDir, "daily", dateStr + ".json"); }
+        public string GetRawPath(string dateStr) { return Path.Combine(_dataDir, "raw", dateStr + ".jsonl"); }
 
         public void AppendRawEvent(string dateStr, string eventType, string app, string proc, string title, string tsIso)
         {
@@ -152,19 +155,9 @@ namespace WorklogDesktop
             try
             {
                 string raw = File.ReadAllText(path, Encoding.UTF8).TrimStart('\uFEFF');
-                DailySummary ds = _json.Deserialize<DailySummary>(raw);
-                if (ds != null)
-                {
-                    if (ds.offlineEntries == null) ds.offlineEntries = new List<OfflineEntry>();
-                    if (ds.clockifyEntries == null) ds.clockifyEntries = new List<ClockifyEntry>();
-                    if (ds.notes == null) ds.notes = "";
-                }
-                return ds;
+                return _json.Deserialize<DailySummary>(raw);
             }
-            catch
-            {
-                return null;
-            }
+            catch { return null; }
         }
 
         public List<DailySummary> LoadAllDaily(DailySummary liveToday)
@@ -179,21 +172,12 @@ namespace WorklogDesktop
                     {
                         string raw = File.ReadAllText(file, Encoding.UTF8).TrimStart('\uFEFF');
                         DailySummary ds = _json.Deserialize<DailySummary>(raw);
-                        if (ds != null && !string.IsNullOrEmpty(ds.date))
-                        {
-                            if (ds.offlineEntries == null) ds.offlineEntries = new List<OfflineEntry>();
-                            if (ds.clockifyEntries == null) ds.clockifyEntries = new List<ClockifyEntry>();
-                            if (ds.notes == null) ds.notes = "";
-                            map[ds.date] = ds;
-                        }
+                        if (ds != null && !string.IsNullOrEmpty(ds.date)) map[ds.date] = ds;
                     }
                     catch { }
                 }
             }
-            if (liveToday != null && !string.IsNullOrEmpty(liveToday.date))
-            {
-                map[liveToday.date] = liveToday;
-            }
+            if (liveToday != null && !string.IsNullOrEmpty(liveToday.date)) map[liveToday.date] = liveToday;
             return new List<DailySummary>(map.Values);
         }
 
@@ -216,9 +200,8 @@ namespace WorklogDesktop
 
             foreach (DailySummary d in days)
             {
-                int totalSec = d.activeSeconds + d.offlineSeconds;
-                if (totalSec >= 60) activeDates.Add(d.date);
-                if (totalSec >= goalSec) goalDates.Add(d.date);
+                if (d.activeSeconds >= 60) activeDates.Add(d.date);
+                if (d.activeSeconds >= goalSec) goalDates.Add(d.date);
             }
 
             result.activeDaysCount = activeDates.Count;
@@ -231,7 +214,6 @@ namespace WorklogDesktop
         {
             StreakPair pair = new StreakPair();
             if (dateSet.Count == 0) return pair;
-
             List<string> sorted = new List<string>(dateSet);
             sorted.Sort(StringComparer.Ordinal);
 
@@ -269,20 +251,17 @@ namespace WorklogDesktop
         public static string BuildCsvExport(List<DailySummary> days, double goalHours)
         {
             StringBuilder sb = new StringBuilder();
-            sb.AppendLine("Date,BootTime,FirstSeen,LastSeen,ShutdownTime,ActiveSeconds,OfflineSeconds,TotalSeconds,ExtraSeconds,IdleSeconds,TotalClicks,Keystrokes,AppSwitches,TopApp,Notes");
+            sb.AppendLine("Date,BootTime,FirstSeen,LastSeen,ShutdownTime,ActiveSeconds,ExtraSeconds,IdleSeconds,TotalClicks,Keystrokes,AppSwitches,TopApp");
             int goalSec = (int)Math.Round(goalHours * 3600.0);
             foreach (DailySummary d in days)
             {
                 int clicks = d.totalLeftClicks + d.totalRightClicks + d.totalMiddleClicks;
-                int total = d.activeSeconds + d.offlineSeconds;
-                int extra = Math.Max(0, total - goalSec);
-                string topApp = GetTopAppName(d);
+                int extra = Math.Max(0, d.activeSeconds - goalSec);
                 sb.AppendLine(string.Format(
-                    "{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10},{11},{12},\"{13}\",\"{14}\"",
+                    "{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10},\"{11}\"",
                     d.date, d.bootTime ?? "", d.firstSeen ?? "", d.lastSeen ?? "", d.shutdownTime ?? "",
-                    d.activeSeconds, d.offlineSeconds, total, extra, d.idleSeconds,
-                    clicks, d.totalKeystrokes, d.totalAppSwitches,
-                    topApp.Replace("\"", "\"\""), (d.notes ?? "").Replace("\r", " ").Replace("\n", " ").Replace("\"", "\"\"")
+                    d.activeSeconds, extra, d.idleSeconds, clicks, d.totalKeystrokes, d.totalAppSwitches,
+                    GetTopAppName(d).Replace("\"", "\"\"")
                 ));
             }
             return sb.ToString();
