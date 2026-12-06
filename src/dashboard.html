@@ -141,97 +141,41 @@
     .mascot-eyes { animation: animeBlink 4.2s ease-in-out infinite; transform-origin: 32px 30px; }
     .sparkle { animation: sparkleTwinkle 2.1s ease-in-out infinite; transform-origin: center; }
 
-    /* 4-Box Upper Standing Chibi Collector Showcase */
-    .figure-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-    @media (max-width: 900px) { .figure-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 520px) { .figure-grid-4 { grid-template-columns: 1fr; } }
-
-    .figure-box {
-      position: relative;
-      background: linear-gradient(180deg, rgba(22, 17, 42, 0.88) 0%, rgba(11, 9, 22, 0.96) 100%);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 12px 12px 14px;
+    /* Corner Quote Dock & KPI Top-Left Character Badges */
+    .kpi-head { display: flex; align-items: center; gap: 10px; }
+    .kpi-char {
+      width: 40px; height: 40px; border-radius: 12px; padding: 2px; flex: 0 0 auto;
+      background: linear-gradient(135deg, var(--accent), #f472b6);
+      box-shadow: 0 4px 14px var(--ambient);
       overflow: hidden;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 10px 30px rgba(0,0,0,0.3);
+      animation: animeFloat 3.6s ease-in-out infinite;
     }
-    body.light .figure-box { background: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(243,240,255,0.96) 100%); }
-    .figure-box::before, .figure-box::after {
-      content: ""; position: absolute; width: 12px; height: 12px; pointer-events: none;
-      border-color: var(--fig-color, var(--accent)); opacity: 0.65; transition: opacity 0.2s ease;
-    }
-    .figure-box::before { top: 9px; left: 9px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 5px; }
-    .figure-box::after { bottom: 9px; right: 9px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 5px; }
-    .figure-box:hover {
-      transform: translateY(-5px);
-      border-color: var(--fig-color, var(--accent));
-      box-shadow: 0 14px 36px var(--ambient), 0 0 24px rgba(168, 85, 247, 0.25);
-    }
-    .figure-box.selected {
-      border-color: var(--fig-color, var(--accent));
-      box-shadow: 0 0 0 1px var(--fig-color, var(--accent)), 0 14px 38px var(--ambient);
-    }
-    .figure-box.pop .figure-stage img { animation: chibiPop 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
-
-    .figure-stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      max-height: 205px;
-      border-radius: 15px;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 62%, rgba(168, 85, 247, 0.22), #0d0a1a 72%);
-      margin-bottom: 10px;
-    }
-    .figure-stage img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center bottom;
-      display: block;
-      animation: animeFloat 3.8s ease-in-out infinite;
-    }
-    .figure-box:nth-child(2) .figure-stage img { animation-delay: 0.55s; }
-    .figure-box:nth-child(3) .figure-stage img { animation-delay: 1.1s; }
-    .figure-box:nth-child(4) .figure-stage img { animation-delay: 1.65s; }
-    .figure-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-    .figure-role { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .figure-badge {
-      position: absolute; top: 8px; right: 8px;
-      font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
-      background: rgba(13, 10, 26, 0.86); color: #e9d5ff; border: 1px solid rgba(192,132,252,0.4);
-      backdrop-filter: blur(6px);
-    }
+    .kpi-card:nth-child(2) .kpi-char { animation-delay: 0.4s; }
+    .kpi-card:nth-child(3) .kpi-char { animation-delay: 0.8s; }
+    .kpi-card:nth-child(4) .kpi-char { animation-delay: 1.2s; }
+    .kpi-char img { width: 100%; height: 100%; border-radius: 10px; object-fit: cover; display: block; background: #0d0a1a; }
+    .kpi-char-name { font-size: 10.5px; font-weight: 700; color: var(--text); margin-top: 1px; }
 
     .chibi-dock {
       position: fixed; right: 20px; bottom: 18px; z-index: 60;
-      display: flex; align-items: flex-end; gap: 10px;
+      display: flex; align-items: flex-end; gap: 10px; max-width: 340px;
     }
     .chibi-bubble {
       background: var(--surface-solid); color: var(--text);
       border: 1px solid var(--border-glow); border-radius: 14px 14px 4px 14px;
-      padding: 7px 12px; font-size: 11.5px; font-weight: 600;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.45); max-width: 220px;
+      padding: 8px 13px; font-size: 11.5px; line-height: 1.38;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.48);
       animation: rise 0.25s ease;
     }
+    .chibi-q-author { display: block; margin-top: 3px; font-size: 10px; font-weight: 700; color: var(--accent); }
     .chibi-dock-btn {
-      width: 66px; height: 66px; border-radius: 999px; padding: 3px; border: none;
+      width: 60px; height: 60px; border-radius: 999px; padding: 3px; border: none; flex: 0 0 auto;
       background: linear-gradient(135deg, var(--accent), #f472b6, var(--gold));
       box-shadow: 0 8px 28px var(--ambient); cursor: pointer;
       animation: animeFloat 3.4s ease-in-out infinite;
     }
-    .chibi-dock-btn img { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; display: block; }
+    .chibi-dock-btn.pop { animation: animeFloat 3.4s ease-in-out infinite; transform: scale(1.1); }
+    .chibi-dock-btn img { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; display: block; background: #0d0a1a; }
 
     .topbar {
       position: sticky; top: 0; z-index: 40;
@@ -450,7 +394,7 @@
     <div class="brand">
       <span class="p-logo">P<span class="p-dot"></span></span>
       <span>Worklog</span>
-      <span id="verPill" class="badge mono" style="border:1px solid var(--border-glow);color:var(--accent);background:rgba(168,85,247,0.12);">v1.6.0</span>
+      <span id="verPill" class="badge mono" style="border:1px solid var(--border-glow);color:var(--accent);background:rgba(168,85,247,0.12);">v1.7.0</span>
       <span id="liveBadge" class="badge badge-ok"><span class="pulse-dot"></span><span id="liveTxt">Live</span></span>
     </div>
     <div class="nav-rail">
@@ -470,23 +414,6 @@
   <div class="container">
     <!-- HOME -->
     <div id="tab-home" class="tab-pane active">
-      <div class="anime-hero">
-        <div class="anime-hero-left">
-          <div id="animeMascot"></div>
-          <div>
-            <div class="anime-speech" id="animeMoodTitle">Ready to sail! Tracking smoothly ✨</div>
-            <div class="anime-sub" id="animeMoodSub">All apps, tabs, meetings &amp; streaks synced locally.</div>
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <button class="ctl" id="fxToggleBtn">✨ FX On</button>
-          <button class="ctl" onclick="switchTab('notebook')">+ Quick Note</button>
-          <button class="ctl primary" onclick="switchTab('meetings')">Meetings</button>
-        </div>
-      </div>
-
-      <div id="figureGrid" class="figure-grid-4"></div>
-
       <div id="alertBanner" style="display:none;" class="alert-bar"></div>
       <div id="home-kpis" class="kpi-grid"></div>
 
@@ -567,7 +494,8 @@
     <!-- NOTEBOOK (Centered Search + 3-Column Notes Grid) -->
     <div id="tab-notebook" class="tab-pane">
       <div class="nb-toolbar">
-        <input type="search" id="nbSearch" class="nb-search" placeholder="Search notes by title, tag, or text..." />
+        <input type="search" id="nbSearch" class="nb-search" placeholder="🔍 Search saved notes by title, tag, or text..." />
+        <button class="ctl" id="nbClearBtn" style="display:none;">Clear</button>
         <button class="ctl primary" id="newNoteBtn">+ New Note</button>
       </div>
       <div id="notesGrid" class="notes-grid-3"></div>
@@ -697,10 +625,10 @@
   </div>
 
   <div id="tooltip" class="tooltip"></div>
-  <div id="chibiDock" class="chibi-dock">
-    <div id="chibiBubble" class="chibi-bubble">(＾▽＾) Chibi Squad ready! Click me!</div>
-    <button class="chibi-dock-btn" id="chibiDockBtn" title="Click for anime cheer!">
-      <img id="chibiDockImg" src="/assets/anime-kaito.jpg" alt="Anime Companion" />
+  <div id="chibiDock" class="chibi-dock" title="Click for next famous anime quote">
+    <div id="chibiBubble" class="chibi-bubble"></div>
+    <button class="chibi-dock-btn" id="chibiDockBtn">
+      <img id="chibiDockImg" src="/assets/char-luffy.jpg" alt="Anime Quote Character" />
     </button>
   </div>
 
@@ -712,16 +640,21 @@
 
     let DATA = null, dayMap = new Map(), allDates = [], allMonths = [];
     let activeTab = "home", selectedDay = "", selectedMonth = "", appFilter = "", mtView = "week", settingsLoaded = false, editNoteId = "";
-    let activeChibi = localStorage.getItem("wl_companion") || "kaito";
-    let fxEnabled = localStorage.getItem("wl_fx") !== "off";
-    let cheerIdx = 0;
-    const FIGURES = [
-      { id: "kaito", name: "Kaito", role: "Sword Focus · Deep Work", badge: "⚔️ BLADE", img: "/assets/anime-kaito.jpg", color: "#a855f7", cheer: "(＾▽＾) Kaito on guard — slice through tasks!" },
-      { id: "hana", name: "Hana", role: "Sakura Flow · Zero Stress", badge: "🌸 CALM", img: "/assets/anime-hana.jpg", color: "#ec4899", cheer: "(≧◡≦) Hana cheering for a calm, joyful day!" },
-      { id: "raijin", name: "Raijin", role: "Thunder Speed · Sprint", badge: "⚡ SPARK", img: "/assets/anime-raijin.jpg", color: "#fbbf24", cheer: "(★‿★) Raijin full voltage — lightning fast!" },
-      { id: "homura", name: "Homura", role: "Flame Captain · Streak", badge: "🔥 FLAME", img: "/assets/anime-homura.jpg", color: "#fb7185", cheer: "( •̀ ω •́ )✧ Set your heart ablaze! Keep going!" }
+    let quoteIdx = 0;
+    const KPI_CHARS = [
+      { img: "/assets/char-luffy.jpg", name: "Luffy · One Piece" },
+      { img: "/assets/char-hinata.jpg", name: "Hinata · Haikyu!!" },
+      { img: "/assets/char-gojo.jpg", name: "Gojo · JJK" },
+      { img: "/assets/char-naruto.jpg", name: "Naruto · Leaf" }
     ];
-    const CHEERS = FIGURES.map(f => f.cheer).concat(["✨ Every focused minute builds mastery!"]);
+    const ANIME_QUOTES = [
+      { img: "/assets/char-luffy.jpg", author: "Monkey D. Luffy · One Piece", text: "\"If you don't take risks, you can't create a future!\"" },
+      { img: "/assets/char-hinata.jpg", author: "Shoyo Hinata · Haikyu!!", text: "\"The ball hasn't fallen yet — keep your eyes up and fly!\"" },
+      { img: "/assets/char-gojo.jpg", author: "Satoru Gojo · Jujutsu Kaisen", text: "\"Don't worry. With limitless focus, you're unbeatable!\"" },
+      { img: "/assets/char-naruto.jpg", author: "Naruto Uzumaki · Naruto", text: "\"I never go back on my word — that's my ninja way!\"" },
+      { img: "/assets/char-luffy.jpg", author: "Monkey D. Luffy · One Piece", text: "\"I'm gonna be King of the Pirates! Keep moving forward!\"" },
+      { img: "/assets/char-hinata.jpg", author: "Shoyo Hinata · Haikyu!!", text: "\"Today might be the day you let your true talent bloom!\"" }
+    ];
 
     const tipEl = document.getElementById("tooltip");
     document.addEventListener("mousemove", evt => {
@@ -782,44 +715,18 @@
       return res.json();
     }
 
-    function renderAnimeCompanions(mood) {
-      document.getElementById("animeMascot").innerHTML = buildAnimeMascotSvg(mood);
-
-      const grid = document.getElementById("figureGrid");
-      if (grid) {
-        grid.innerHTML = FIGURES.map(f =>
-          '<div class="figure-box' + (activeChibi === f.id ? ' selected' : '') + '" style="--fig-color:' + f.color + '" onclick="selectFigure(\'' + f.id + '\', this)">' +
-            '<div class="figure-stage">' +
-              '<img src="' + f.img + '" alt="' + esc(f.name) + '" />' +
-              '<span class="figure-badge">' + esc(f.badge) + '</span>' +
-            '</div>' +
-            '<div class="figure-name">' + esc(f.name) + (activeChibi === f.id ? ' <span style="color:var(--accent);font-size:11px;">★</span>' : '') + '</div>' +
-            '<div class="figure-role">' + esc(f.role) + '</div>' +
-          '</div>'
-        ).join("");
-      }
-
-      const activeFig = FIGURES.find(f => f.id === activeChibi) || FIGURES[0];
+    function renderQuoteDock() {
+      const q = ANIME_QUOTES[quoteIdx % ANIME_QUOTES.length];
+      const bubble = document.getElementById("chibiBubble");
       const dockImg = document.getElementById("chibiDockImg");
-      if (dockImg) dockImg.src = activeFig.img;
+      if (bubble) bubble.innerHTML = esc(q.text) + '<span class="chibi-q-author">' + esc(q.author) + '</span>';
+      if (dockImg) dockImg.src = q.img;
     }
 
-    window.selectFigure = function (id, el) {
-      activeChibi = id;
-      localStorage.setItem("wl_companion", id);
-      const fig = FIGURES.find(f => f.id === id);
-      const bubble = document.getElementById("chibiBubble");
-      if (bubble && fig) bubble.textContent = fig.cheer;
-      if (el) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
-      renderAnimeCompanions(DATA && DATA.paused ? "sleep" : "happy");
-    };
-
-    window.triggerChibiCheer = function (el) {
-      cheerIdx = (cheerIdx + 1) % CHEERS.length;
-      const bubble = document.getElementById("chibiBubble");
-      if (bubble) bubble.textContent = CHEERS[cheerIdx];
-      if (el) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
-    };
+    function nextQuoteDock() {
+      quoteIdx = (quoteIdx + 1) % ANIME_QUOTES.length;
+      renderQuoteDock();
+    }
 
     (function initBgAnimation() {
       const cvs = document.getElementById("bgCanvas");
@@ -842,24 +749,22 @@
       }));
       function step(t) {
         ctx.clearRect(0, 0, w, h);
-        if (fxEnabled) {
-          for (let i = 0; i < motes.length; i++) {
-            const p = motes[i];
-            p.y += p.vy;
-            p.x += p.vx + Math.sin(t * 0.001 + p.ph) * 0.18;
-            if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
-            if (p.x < -12) p.x = w + 12;
-            if (p.x > w + 12) p.x = -12;
-            const alpha = p.a * (0.65 + 0.35 * Math.sin(t * 0.002 + p.ph));
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = p.c + alpha.toFixed(2) + ")";
-            ctx.shadowColor = p.c + "0.8)";
-            ctx.shadowBlur = p.r * 4;
-            ctx.fill();
-          }
-          ctx.shadowBlur = 0;
+        for (let i = 0; i < motes.length; i++) {
+          const p = motes[i];
+          p.y += p.vy;
+          p.x += p.vx + Math.sin(t * 0.001 + p.ph) * 0.18;
+          if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+          if (p.x < -12) p.x = w + 12;
+          if (p.x > w + 12) p.x = -12;
+          const alpha = p.a * (0.65 + 0.35 * Math.sin(t * 0.002 + p.ph));
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.c + alpha.toFixed(2) + ")";
+          ctx.shadowColor = p.c + "0.8)";
+          ctx.shadowBlur = p.r * 4;
+          ctx.fill();
         }
+        ctx.shadowBlur = 0;
         requestAnimationFrame(step);
       }
       requestAnimationFrame(step);
@@ -1043,37 +948,24 @@
       const extraSec = Math.max(0, todaySec - goalSec);
       const allExtra = DATA.days.reduce((a, d) => a + (d.extraSeconds || 0), 0);
 
-      const mood = DATA.paused ? "sleep" : (todaySec >= goalSec ? "goal" : "happy");
-      renderAnimeCompanions(mood);
-      document.getElementById("animeMoodTitle").textContent = DATA.paused
-        ? "Taking a quick breather (Paused) (￣ρ￣)..zzZZ"
-        : (todaySec >= goalSec ? "Goal crushed! Pirate King energy! (★‿★)" : "Tracking live — keep the streak rolling! (＾▽＾)");
-      document.getElementById("animeMoodSub").textContent = "Today: " + fmtDur(todaySec) + " · Top app: " + (today ? today.topApp : "-") + " · " + (DATA.notesList ? DATA.notesList.length : 0) + " saved notes";
-
-      const alerts = DATA.unreadAlerts || [];
-      const todayDate = parseYMD(DATA.todayStr);
-      const todayMeetings = (DATA.meetings || []).filter(m => meetingAppliesOnDate(m, todayDate));
-      const banner = document.getElementById("alertBanner");
-      if (alerts.length > 0 || todayMeetings.length > 0) {
-        const parts = [];
-        alerts.forEach(a => parts.push('🔔 <b>' + esc(a.app) + '</b> (' + a.count + ' unread)'));
-        todayMeetings.slice(0, 2).forEach(m => parts.push('📅 <b>' + esc(m.time) + '</b> ' + esc(m.title) + ' (15m/5m alert)'));
-        banner.innerHTML = '<div>' + parts.join(' &nbsp;·&nbsp; ') + '</div><button class="ctl" onclick="switchTab(\'meetings\')">View Schedule</button>';
-        banner.style.display = "flex";
-      } else {
-        banner.style.display = "none";
-      }
-
       const cards = [
         { tag: "SYS.01 // ACTIVE", val: fmtDur(todaySec), cls: "accent", subL: "Goal " + DATA.goalHours + "h", subR: Math.round((todaySec / Math.max(1, goalSec)) * 100) + "%", progress: (todaySec / Math.max(1, goalSec)) * 100 },
         { tag: "SYS.02 // EXTRA", val: extraSec > 0 ? "+" + fmtDur(extraSec) : "0m", cls: extraSec > 0 ? "gold" : "", subL: "Total +" + fmtDur(allExtra), subR: "Overtime" },
         { tag: "SYS.03 // STREAK", val: DATA.streaks.activity.current + (DATA.streaks.activity.current === 1 ? " day" : " days") + (DATA.streaks.activity.current > 0 ? " 🔥" : ""), cls: "", subL: "Best " + DATA.streaks.activity.longest + "d", subR: DATA.streaks.activeDaysCount + " days" },
         { tag: "SYS.04 // INPUT", val: today ? fmtNum(today.totalClicks) + " clicks" : "0 clicks", cls: "", subL: today ? fmtNum(today.totalKeystrokes) + " keys" : "0 keys", subR: today ? "Idle " + fmtDur(today.idleSeconds) : "-" }
       ];
-      document.getElementById("home-kpis").innerHTML = cards.map(c =>
-        '<div class="bento kpi-card"><div class="kpi-tag mono">' + c.tag + '</div><div class="kpi-val ' + c.cls + '">' + esc(c.val) + '</div><div class="kpi-sub"><span>' + esc(c.subL) + '</span><span>' + esc(c.subR) + '</span></div>' +
-        (typeof c.progress === "number" ? '<div class="prog-track"><div class="prog-fill" style="width:' + Math.min(100, Math.max(0, c.progress)).toFixed(1) + '%"></div></div>' : '') + '</div>'
-      ).join("");
+      document.getElementById("home-kpis").innerHTML = cards.map((c, idx) => {
+        const ch = KPI_CHARS[idx % KPI_CHARS.length];
+        return '<div class="bento kpi-card">' +
+          '<div class="kpi-head">' +
+            '<div class="kpi-char"><img src="' + ch.img + '" alt="' + esc(ch.name) + '" /></div>' +
+            '<div><div class="kpi-tag mono">' + c.tag + '</div><div class="kpi-char-name">' + esc(ch.name) + '</div></div>' +
+          '</div>' +
+          '<div class="kpi-val ' + c.cls + '">' + esc(c.val) + '</div>' +
+          '<div class="kpi-sub"><span>' + esc(c.subL) + '</span><span>' + esc(c.subR) + '</span></div>' +
+          (typeof c.progress === "number" ? '<div class="prog-track"><div class="prog-fill" style="width:' + Math.min(100, Math.max(0, c.progress)).toFixed(1) + '%"></div></div>' : '') +
+        '</div>';
+      }).join("");
 
       renderHeatmap();
       const barItems = [];
@@ -1136,11 +1028,21 @@
     }
 
     function renderNotebook() {
-      const q = (document.getElementById("nbSearch").value || "").toLowerCase();
-      const notes = (DATA.notesList || [])
+      const searchEl = document.getElementById("nbSearch");
+      const clearEl = document.getElementById("nbClearBtn");
+      const rawQ = (searchEl.value || "").trim();
+      const q = rawQ.toLowerCase();
+      if (clearEl) clearEl.style.display = rawQ ? "inline-block" : "none";
+
+      const allNotes = (DATA && DATA.notesList ? DATA.notesList : []);
+      const notes = allNotes
         .filter(n => !q || (n.title || "").toLowerCase().includes(q) || (n.content || "").toLowerCase().includes(q) || (n.tag || "").toLowerCase().includes(q))
         .slice()
         .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+
+      const emptyMsg = q
+        ? '<div class="bento" style="grid-column:1/-1;text-align:center;color:var(--muted);">No notes match "<b>' + esc(rawQ) + '</b>" (' + allNotes.length + ' saved notes total). <button class="ctl" style="margin-left:8px;" onclick="clearNbSearch()">Show All Notes</button></div>'
+        : '<div class="bento" style="grid-column:1/-1;text-align:center;color:var(--muted);">No notes yet — click <b>+ New Note</b> to create one!</div>';
 
       document.getElementById("notesGrid").innerHTML = notes.map(n =>
         '<div class="bento note-card" onclick="openNoteModal(\'' + n.id + '\')">' +
@@ -1153,8 +1055,13 @@
           '</div>' +
           '<div class="note-foot"><span>' + esc(n.updatedAt || n.createdAt || "") + '</span><span>Open →</span></div>' +
         '</div>'
-      ).join("") || '<div class="bento" style="grid-column:1/-1;text-align:center;color:var(--muted);">No notes yet — click <b>+ New Note</b> to create one!</div>';
+      ).join("") || emptyMsg;
     }
+
+    window.clearNbSearch = function () {
+      document.getElementById("nbSearch").value = "";
+      renderNotebook();
+    };
 
     window.openNoteModal = function (id) {
       editNoteId = id || "";
@@ -1320,19 +1227,34 @@
     document.getElementById("tabSearch").addEventListener("input", renderDayTables);
     document.getElementById("appFilterChip").addEventListener("click", () => { appFilter = ""; renderDayTables(); });
     document.getElementById("nbSearch").addEventListener("input", renderNotebook);
+    document.getElementById("nbClearBtn").addEventListener("click", clearNbSearch);
     document.getElementById("newNoteBtn").addEventListener("click", () => openNoteModal(""));
+    document.getElementById("noteModal").addEventListener("click", e => { if (e.target.id === "noteModal") closeNoteModal(); });
 
-    document.getElementById("mSaveBtn").addEventListener("click", async () => {
-      await postJson("/api/notes/save", {
-        id: editNoteId,
-        title: document.getElementById("mTitle").value,
-        tag: document.getElementById("mTag").value,
-        content: document.getElementById("mContent").value,
-        pinned: document.getElementById("mPinned").checked
-      });
-      closeNoteModal();
-      fetchLiveData();
-    });
+    async function saveActiveNote() {
+      const btn = document.getElementById("mSaveBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        const saved = await postJson("/api/notes/save", {
+          id: editNoteId,
+          title: document.getElementById("mTitle").value,
+          tag: document.getElementById("mTag").value,
+          content: document.getElementById("mContent").value,
+          pinned: document.getElementById("mPinned").checked
+        });
+        if (saved && saved.id) {
+          document.getElementById("nbSearch").value = "";
+        }
+        closeNoteModal();
+        await fetchLiveData();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Note";
+      }
+    }
+    document.getElementById("mSaveBtn").addEventListener("click", saveActiveNote);
+    document.getElementById("mContent").addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") saveActiveNote(); });
     document.getElementById("mDeleteBtn").addEventListener("click", async () => {
       if (!editNoteId) return;
       await postJson("/api/notes/delete", { id: editNoteId });
@@ -1393,18 +1315,10 @@
       populateSettingsForm();
     });
     document.getElementById("instUpdBtn").addEventListener("click", runUpdateInstall);
-    const fxBtn = document.getElementById("fxToggleBtn");
-    if (fxBtn) {
-      const syncFxBtn = () => { fxBtn.textContent = fxEnabled ? "✨ FX On" : "✨ FX Off"; };
-      syncFxBtn();
-      fxBtn.addEventListener("click", () => {
-        fxEnabled = !fxEnabled;
-        localStorage.setItem("wl_fx", fxEnabled ? "on" : "off");
-        syncFxBtn();
-      });
-    }
-    document.getElementById("chibiDockBtn").addEventListener("click", () => window.triggerChibiCheer(document.getElementById("chibiDockBtn")));
+    document.getElementById("chibiDock").addEventListener("click", nextQuoteDock);
 
+    renderQuoteDock();
+    setInterval(nextQuoteDock, 16000);
     fetchLiveData();
     setInterval(fetchLiveData, 4000);
   </script>

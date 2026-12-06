@@ -21,10 +21,10 @@ $csFiles = Get-ChildItem $srcDir -Filter "*.cs" | ForEach-Object { $_.FullName }
 
 & $csc /nologo /target:winexe /optimize+ /win32icon:"$icoPath" /out:$outExe `
     /resource:"$dashHtml,WorklogDesktop.dashboard.html" `
-    /resource:"$srcDir\anime-kaito.jpg,WorklogDesktop.anime-kaito.jpg" `
-    /resource:"$srcDir\anime-hana.jpg,WorklogDesktop.anime-hana.jpg" `
-    /resource:"$srcDir\anime-raijin.jpg,WorklogDesktop.anime-raijin.jpg" `
-    /resource:"$srcDir\anime-homura.jpg,WorklogDesktop.anime-homura.jpg" `
+    /resource:"$srcDir\char-luffy.jpg,WorklogDesktop.char-luffy.jpg" `
+    /resource:"$srcDir\char-hinata.jpg,WorklogDesktop.char-hinata.jpg" `
+    /resource:"$srcDir\char-gojo.jpg,WorklogDesktop.char-gojo.jpg" `
+    /resource:"$srcDir\char-naruto.jpg,WorklogDesktop.char-naruto.jpg" `
     /reference:System.dll `
     /reference:System.Core.dll `
     /reference:System.Drawing.dll `

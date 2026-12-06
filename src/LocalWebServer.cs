@@ -147,24 +147,24 @@ namespace WorklogDesktop
                 SendResponse(stream, "200 OK", "text/html; charset=utf-8", DashboardAsset.GetHtml());
                 return;
             }
-            if (method == "GET" && path == "/assets/anime-kaito.jpg")
+            if (method == "GET" && path == "/assets/char-luffy.jpg")
             {
-                SendBytesResponse(stream, "200 OK", "image/jpeg", DashboardAsset.GetBinaryResource("WorklogDesktop.anime-kaito.jpg"));
+                SendBytesResponse(stream, "200 OK", "image/jpeg", DashboardAsset.GetBinaryResource("WorklogDesktop.char-luffy.jpg"));
                 return;
             }
-            if (method == "GET" && path == "/assets/anime-hana.jpg")
+            if (method == "GET" && path == "/assets/char-hinata.jpg")
             {
-                SendBytesResponse(stream, "200 OK", "image/jpeg", DashboardAsset.GetBinaryResource("WorklogDesktop.anime-hana.jpg"));
+                SendBytesResponse(stream, "200 OK", "image/jpeg", DashboardAsset.GetBinaryResource("WorklogDesktop.char-hinata.jpg"));
                 return;
             }
-            if (method == "GET" && path == "/assets/anime-raijin.jpg")
+            if (method == "GET" && path == "/assets/char-gojo.jpg")
             {
-                SendBytesResponse(stream, "200 OK", "image/jpeg", DashboardAsset.GetBinaryResource("WorklogDesktop.anime-raijin.jpg"));
+                SendBytesResponse(stream, "200 OK", "image/jpeg", DashboardAsset.GetBinaryResource("WorklogDesktop.char-gojo.jpg"));
                 return;
             }
-            if (method == "GET" && path == "/assets/anime-homura.jpg")
+            if (method == "GET" && path == "/assets/char-naruto.jpg")
             {
-                SendBytesResponse(stream, "200 OK", "image/jpeg", DashboardAsset.GetBinaryResource("WorklogDesktop.anime-homura.jpg"));
+                SendBytesResponse(stream, "200 OK", "image/jpeg", DashboardAsset.GetBinaryResource("WorklogDesktop.char-naruto.jpg"));
                 return;
             }
             if (method == "GET" && path == "/api/data")
@@ -274,7 +274,7 @@ namespace WorklogDesktop
                 SendResponse(stream, "404 Not Found", "text/plain; charset=utf-8", "Asset not found");
                 return;
             }
-            string hdr = "HTTP/1.1 " + status + "\r\nContent-Type: " + contentType + "\r\nCache-Control: public, max-age=3600\r\nContent-Length: " + bytes.Length + "\r\nConnection: close\r\n\r\n";
+            string hdr = "HTTP/1.1 " + status + "\r\nContent-Type: " + contentType + "\r\nCache-Control: no-store\r\nContent-Length: " + bytes.Length + "\r\nConnection: close\r\n\r\n";
             byte[] hdrBytes = Encoding.ASCII.GetBytes(hdr);
             stream.Write(hdrBytes, 0, hdrBytes.Length);
             stream.Write(bytes, 0, bytes.Length);
