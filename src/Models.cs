@@ -5,7 +5,7 @@ namespace WorklogDesktop
 {
     public static class AppInfo
     {
-        public const string Version = "1.7.0";
+        public const string Version = "1.8.0";
         public const string RepoSlug = "pratik-blob/app";
     }
 
@@ -19,11 +19,7 @@ namespace WorklogDesktop
         public bool trackClicks { get; set; }
         public bool trackKeyCount { get; set; }
         public bool startWithWindows { get; set; }
-        public bool enableMeetingReminders { get; set; }
-        public bool enableUnreadAlerts { get; set; }
-        public int unreadAlertMinutes { get; set; }
         public bool autoCheckUpdates { get; set; }
-        public string icsCalendarUrl { get; set; }
         public string heatmapTheme { get; set; }
         public int preferredPort { get; set; }
         public List<string> ignoredApps { get; set; }
@@ -37,15 +33,11 @@ namespace WorklogDesktop
             pollIntervalMs = 1000;
             idleThresholdSeconds = 180;
             saveIntervalSeconds = 10;
-            dailyGoalHours = 4.0;
+            dailyGoalHours = 8.0;
             trackClicks = true;
             trackKeyCount = true;
             startWithWindows = false;
-            enableMeetingReminders = true;
-            enableUnreadAlerts = true;
-            unreadAlertMinutes = 5;
             autoCheckUpdates = true;
-            icsCalendarUrl = "";
             heatmapTheme = "anime-gear5";
             preferredPort = 48210;
             ignoredApps = new List<string> { "LockApp", "ScreenClippingHost", "SearchHost", "ShellExperienceHost" };
@@ -57,17 +49,10 @@ namespace WorklogDesktop
                 { "msedge", "Microsoft Edge" },
                 { "brave", "Brave Browser" },
                 { "firefox", "Firefox" },
-                { "Obsidian", "Obsidian" },
                 { "WindowsTerminal", "Windows Terminal" },
                 { "powershell", "PowerShell" },
                 { "pwsh", "PowerShell 7" },
                 { "explorer", "File Explorer" },
-                { "slack", "Slack" },
-                { "Discord", "Discord" },
-                { "ms-teams", "Microsoft Teams" },
-                { "Teams", "Microsoft Teams" },
-                { "OUTLOOK", "Outlook" },
-                { "olk", "Outlook" },
                 { "WhatsApp", "WhatsApp" },
                 { "Spotify", "Spotify" },
                 { "Notion", "Notion" },
@@ -77,6 +62,7 @@ namespace WorklogDesktop
             appCategories = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
                 { "VS Code", "Coding" },
+                { "Antigravity", "Coding" },
                 { "Windows Terminal", "Coding" },
                 { "PowerShell", "Coding" },
                 { "PowerShell 7", "Coding" },
@@ -85,11 +71,8 @@ namespace WorklogDesktop
                 { "Microsoft Edge", "Browser" },
                 { "Brave Browser", "Browser" },
                 { "Firefox", "Browser" },
-                { "Microsoft Teams", "Meetings & Chat" },
-                { "Slack", "Meetings & Chat" },
-                { "Discord", "Meetings & Chat" },
-                { "Outlook", "Meetings & Chat" },
-                { "WhatsApp", "Meetings & Chat" },
+                { "WhatsApp", "Chat" },
+                { "Spotify", "Entertainment" },
                 { "Notion", "Notes & Docs" },
                 { "Figma", "Design" }
             };
@@ -156,31 +139,6 @@ namespace WorklogDesktop
         public bool pinned { get; set; }
         public string createdAt { get; set; }
         public string updatedAt { get; set; }
-    }
-
-    public class MeetingItem
-    {
-        public string id { get; set; }
-        public string date { get; set; }
-        public string time { get; set; }
-        public string title { get; set; }
-        public string app { get; set; }
-        public string recurrence { get; set; } // once, daily, weekly, monthly
-        public int dayOfWeek { get; set; }     // 0=Sun..6=Sat
-        public int dayOfMonth { get; set; }    // 1..31
-        public string source { get; set; }     // manual, outlook, ics
-        public string reminded15Date { get; set; }
-        public string reminded5Date { get; set; }
-        public string remindedStartDate { get; set; }
-    }
-
-    public class UnreadAlert
-    {
-        public string app { get; set; }
-        public int count { get; set; }
-        public string title { get; set; }
-        public string firstDetected { get; set; }
-        public bool reminded { get; set; }
     }
 
     public class DailySummary

@@ -12,7 +12,6 @@ namespace WorklogDesktop
         public static readonly Encoding Utf8NoBom = new UTF8Encoding(false);
         private readonly string _dataDir;
         private readonly string _configPath;
-        private readonly string _meetingsPath;
         private readonly string _notesPath;
         private readonly JavaScriptSerializer _json;
 
@@ -22,7 +21,6 @@ namespace WorklogDesktop
         {
             _dataDir = dataDir;
             _configPath = configPath;
-            _meetingsPath = Path.Combine(_dataDir, "meetings.json");
             _notesPath = Path.Combine(_dataDir, "notes.json");
             _json = new JavaScriptSerializer();
             _json.MaxJsonLength = 64 * 1024 * 1024;
@@ -56,8 +54,7 @@ namespace WorklogDesktop
                     if (parsed.pollIntervalMs < 500) parsed.pollIntervalMs = 1000;
                     if (parsed.idleThresholdSeconds < 30) parsed.idleThresholdSeconds = 180;
                     if (parsed.saveIntervalSeconds < 5) parsed.saveIntervalSeconds = 10;
-                    if (parsed.dailyGoalHours <= 0) parsed.dailyGoalHours = 4.0;
-                    if (parsed.unreadAlertMinutes <= 0) parsed.unreadAlertMinutes = 5;
+                    if (parsed.dailyGoalHours <= 0) parsed.dailyGoalHours = 8.0;
                     if (string.IsNullOrEmpty(parsed.heatmapTheme)) parsed.heatmapTheme = "anime-gear5";
                     if (parsed.preferredPort <= 0) parsed.preferredPort = 48210;
                     if (parsed.ignoredApps == null) parsed.ignoredApps = defaults.ignoredApps;
@@ -96,23 +93,6 @@ namespace WorklogDesktop
         public void SaveNotesList(List<NoteItem> notes)
         {
             try { File.WriteAllText(_notesPath, _json.Serialize(notes ?? new List<NoteItem>()), Utf8NoBom); }
-            catch { }
-        }
-
-        public List<MeetingItem> LoadMeetings()
-        {
-            if (!File.Exists(_meetingsPath)) return new List<MeetingItem>();
-            try
-            {
-                string raw = File.ReadAllText(_meetingsPath, Encoding.UTF8).TrimStart('\uFEFF');
-                return _json.Deserialize<List<MeetingItem>>(raw) ?? new List<MeetingItem>();
-            }
-            catch { return new List<MeetingItem>(); }
-        }
-
-        public void SaveMeetings(List<MeetingItem> list)
-        {
-            try { File.WriteAllText(_meetingsPath, _json.Serialize(list ?? new List<MeetingItem>()), Utf8NoBom); }
             catch { }
         }
 
