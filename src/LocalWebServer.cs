@@ -84,9 +84,10 @@ namespace WorklogDesktop
                     if (reqParts.Length < 2) return;
 
                     string method = reqParts[0].ToUpperInvariant();
-                    string path = reqParts[1];
-                    int qIdx = path.IndexOf('?');
-                    if (qIdx >= 0) path = path.Substring(0, qIdx);
+                    string rawUrl = reqParts[1];
+                    int qIdx = rawUrl.IndexOf('?');
+                    string path = qIdx >= 0 ? rawUrl.Substring(0, qIdx) : rawUrl;
+                    string query = qIdx >= 0 ? rawUrl.Substring(qIdx + 1) : "";
 
                     int contentLength = 0;
                     foreach (string line in lines)
@@ -108,7 +109,7 @@ namespace WorklogDesktop
                         body = Encoding.UTF8.GetString(ms.ToArray());
                     }
 
-                    RouteRequest(stream, method, path, body);
+                    RouteRequest(stream, method, path, query, body);
                 }
                 catch { }
             }
@@ -140,7 +141,7 @@ namespace WorklogDesktop
             return def;
         }
 
-        private void RouteRequest(NetworkStream stream, string method, string path, string body)
+        private void RouteRequest(NetworkStream stream, string method, string path, string query, string body)
         {
             if (method == "GET" && (path == "/" || path == "/index.html"))
             {
@@ -192,7 +193,7 @@ namespace WorklogDesktop
             if (method == "POST" && path == "/api/notes/save")
             {
                 var d = ParseBody(body);
-                NoteItem item = _engine.SaveNoteItem(GetStr(d, "id", ""), GetStr(d, "title", ""), GetStr(d, "content", ""), GetStr(d, "tag", "General"), GetBool(d, "pinned", false));
+                NoteItem item = _engine.SaveNoteItem(GetStr(d, "id", ""), GetStr(d, "content", ""));
                 SendResponse(stream, "200 OK", "application/json; charset=utf-8", _json.Serialize(item));
                 return;
             }
@@ -201,33 +202,6 @@ namespace WorklogDesktop
                 var d = ParseBody(body);
                 _engine.DeleteNoteItem(GetStr(d, "id", ""));
                 SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
-                return;
-            }
-            if (method == "POST" && path == "/api/meetings")
-            {
-                var d = ParseBody(body);
-                _engine.AddMeeting(
-                    GetStr(d, "date", DateTime.Now.ToString("yyyy-MM-dd")),
-                    GetStr(d, "time", "16:30"),
-                    GetStr(d, "title", "Teams Meeting"),
-                    GetStr(d, "app", "Microsoft Teams"),
-                    GetStr(d, "recurrence", "once"),
-                    GetInt(d, "dayOfWeek", -1),
-                    GetInt(d, "dayOfMonth", -1));
-                SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
-                return;
-            }
-            if (method == "POST" && path == "/api/meetings/delete")
-            {
-                var d = ParseBody(body);
-                _engine.DeleteMeeting(GetStr(d, "id", ""));
-                SendResponse(stream, "200 OK", "application/json; charset=utf-8", "{\"ok\":true}");
-                return;
-            }
-            if (method == "POST" && path == "/api/meetings/sync")
-            {
-                int count = _engine.SyncCalendars();
-                SendResponse(stream, "200 OK", "application/json; charset=utf-8", string.Format("{{\"synced\":{0}}}", count));
                 return;
             }
             if (method == "POST" && path == "/api/update/check")
@@ -243,6 +217,24 @@ namespace WorklogDesktop
                     ? "{\"ok\":true,\"status\":\"installing\"}"
                     : _json.Serialize(new Dictionary<string, object> { { "ok", false }, { "error", err } });
                 SendResponse(stream, "200 OK", "application/json; charset=utf-8", resp);
+                return;
+            }
+            if (method == "GET" && path == "/api/report.html")
+            {
+                string dateParam = DateTime.Now.ToString("yyyy-MM-dd");
+                if (!string.IsNullOrEmpty(query))
+                {
+                    foreach (string part in query.Split('&'))
+                    {
+                        if (part.StartsWith("date=", StringComparison.OrdinalIgnoreCase))
+                        {
+                            dateParam = Uri.UnescapeDataString(part.Substring(5));
+                            break;
+                        }
+                    }
+                }
+                string html = _engine.BuildDailyReportHtml(dateParam);
+                SendResponse(stream, "200 OK", "text/html; charset=utf-8", html);
                 return;
             }
             if (method == "GET" && path == "/api/export.csv")

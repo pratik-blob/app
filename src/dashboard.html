@@ -207,18 +207,19 @@
     .tab-btn:hover { color: var(--text); }
     .tab-btn.active { color: var(--text); background: var(--surface-solid); box-shadow: 0 2px 10px rgba(0,0,0,0.35); }
     .controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    select, input, textarea, button.ctl {
+    select, input, textarea, .ctl {
       background: var(--surface-solid); color: var(--text);
       border: 1px solid var(--border); border-radius: 10px; padding: 7px 12px; font-size: 12.5px; font-family: inherit;
+      display: inline-flex; align-items: center; gap: 6px;
     }
-    button.ctl, select { cursor: pointer; font-weight: 500; transition: all 0.15s ease; }
-    button.ctl:hover, select:hover { border-color: var(--border-glow); }
-    button.ctl.primary {
+    .ctl, select { cursor: pointer; font-weight: 500; transition: all 0.15s ease; }
+    .ctl:hover, select:hover { border-color: var(--border-glow); }
+    .ctl.primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       border-color: rgba(255,255,255,0.22); color: #fff; font-weight: 600;
       box-shadow: 0 4px 16px var(--ambient);
     }
-    button.ctl.danger { border-color: rgba(251, 113, 133, 0.35); color: var(--danger); }
+    .ctl.danger { border-color: rgba(251, 113, 133, 0.35); color: var(--danger); }
 
     .container { max-width: 1240px; margin: 0 auto; padding: 18px 24px 56px; }
     .tab-pane { display: none; }
@@ -283,30 +284,52 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
     .heatmap-scroll { overflow-x: auto; }
 
-    /* Notebook 3-Column Grid + Centered Search */
-    .nb-toolbar {
-      display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
-      margin: 4px auto 20px; max-width: 680px;
+    /* Google Keep-style Direct Composer & 3-Column Notes Grid */
+    .keep-wrap { max-width: 620px; margin: 6px auto 22px; }
+    .keep-composer {
+      background: var(--surface);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: 0 8px 28px var(--ambient);
     }
-    .nb-search {
-      flex: 1 1 320px; padding: 11px 16px; border-radius: 14px; font-size: 13.5px;
-      background: var(--surface); border: 1px solid var(--border-glow);
-      box-shadow: 0 4px 20px var(--ambient);
+    .keep-composer textarea {
+      width: 100%; background: transparent; border: none; outline: none; resize: none;
+      color: var(--text); font-size: 14px; line-height: 1.48; min-height: 44px; padding: 0;
+      font-family: inherit;
     }
+    .keep-hint { font-size: 11px; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; align-items: center; }
     .notes-grid-3 {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
     }
     @media (max-width: 960px) { .notes-grid-3 { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 620px) { .notes-grid-3 { grid-template-columns: 1fr; } }
     .note-card {
-      cursor: pointer; margin-bottom: 0; min-height: 165px;
+      cursor: pointer; margin-bottom: 0; min-height: 140px;
       display: flex; flex-direction: column; justify-content: space-between;
       transition: transform 0.14s ease, border-color 0.14s ease;
     }
     .note-card:hover { transform: translateY(-3px); }
-    .note-title { font-size: 15px; font-weight: 700; margin: 0 0 6px; }
-    .note-body { font-size: 12.5px; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; white-space: pre-wrap; }
+    .note-body { font-size: 13.5px; color: var(--text); line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; white-space: pre-wrap; word-break: break-word; }
     .note-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 11px; color: var(--muted); }
+    .note-del-btn {
+      background: transparent; border: none; color: var(--muted); font-size: 14px; cursor: pointer;
+      padding: 2px 6px; border-radius: 6px; opacity: 0.7;
+    }
+    .note-del-btn:hover { color: var(--danger); background: rgba(251, 113, 133, 0.14); opacity: 1; }
+
+    /* Daily Report Steps & Tables */
+    .step-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 760px) { .step-list { grid-template-columns: 1fr; } }
+    .step-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+    }
+    .step-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .step-num { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+    .step-impact { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(251, 191, 36, 0.16); color: var(--gold); }
+    .step-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .step-detail { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .row-office td:first-child { border-left: 3px solid var(--accent); padding-left: 8px; }
 
     /* Modal for viewing/creating/editing a note */
     .modal-backdrop {
@@ -376,7 +399,7 @@
     .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
     .badge-ok { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.35); }
     .badge-warn { background: rgba(251, 113, 133, 0.16); color: #fb7185; border: 1px solid rgba(251, 113, 133, 0.25); }
-    .badge-cat { background: rgba(168, 85, 247, 0.16); color: var(--accent); padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 600; }
+    .badge-cat { background: rgba(168, 85, 247, 0.16); color: var(--accent); padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 600; white-space: nowrap; }
     .pulse-dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; animation: pulse 2s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
@@ -394,13 +417,13 @@
     <div class="brand">
       <span class="p-logo">P<span class="p-dot"></span></span>
       <span>Worklog</span>
-      <span id="verPill" class="badge mono" style="border:1px solid var(--border-glow);color:var(--accent);background:rgba(168,85,247,0.12);">v1.7.0</span>
+      <span id="verPill" class="badge mono" style="border:1px solid var(--border-glow);color:var(--accent);background:rgba(168,85,247,0.12);">v1.8.0</span>
       <span id="liveBadge" class="badge badge-ok"><span class="pulse-dot"></span><span id="liveTxt">Live</span></span>
     </div>
     <div class="nav-rail">
       <button class="tab-btn active" data-tab="home">Home</button>
+      <button class="tab-btn" data-tab="report">Daily Report</button>
       <button class="tab-btn" data-tab="notebook">Notebook</button>
-      <button class="tab-btn" data-tab="meetings">Meetings</button>
       <button class="tab-btn" data-tab="settings">Settings</button>
     </div>
     <div class="controls">
@@ -414,7 +437,6 @@
   <div class="container">
     <!-- HOME -->
     <div id="tab-home" class="tab-pane active">
-      <div id="alertBanner" style="display:none;" class="alert-bar"></div>
       <div id="home-kpis" class="kpi-grid"></div>
 
       <div class="bento">
@@ -491,58 +513,63 @@
       </div>
     </div>
 
-    <!-- NOTEBOOK (Centered Search + 3-Column Notes Grid) -->
-    <div id="tab-notebook" class="tab-pane">
-      <div class="nb-toolbar">
-        <input type="search" id="nbSearch" class="nb-search" placeholder="🔍 Search saved notes by title, tag, or text..." />
-        <button class="ctl" id="nbClearBtn" style="display:none;">Clear</button>
-        <button class="ctl primary" id="newNoteBtn">+ New Note</button>
+    <!-- DAILY REPORT (Office 9-8 / Core 10-7 + Outside Windows + Time Waste & Improvement Plan) -->
+    <div id="tab-report" class="tab-pane">
+      <div class="bento">
+        <div class="card-head" style="margin-bottom:4px;">
+          <div>
+            <h2 class="card-title">Full-Day Time &amp; Waste Report <span class="dot-tag mono" id="repWinTag">OFFICE 09:00–20:00 · CORE 10–7</span></h2>
+            <div class="card-sub" id="repSubLine">Boot → Shutdown analysis across Office Window (9–8) and Outside Hours</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+            <button class="ctl" id="repPrevBtn">←</button>
+            <select id="repDaySelect"></select>
+            <button class="ctl" id="repNextBtn">→</button>
+            <a id="repHtmlBtn" class="ctl primary" href="/api/report.html" target="_blank" style="text-decoration:none;">Open HTML Report ↗</a>
+          </div>
+        </div>
       </div>
-      <div id="notesGrid" class="notes-grid-3"></div>
+
+      <div id="rep-kpis" class="kpi-grid"></div>
+
+      <div class="bento">
+        <div class="card-head">
+          <h2 class="card-title">How to Do Better Today <span class="dot-tag mono">ACTION PLAN</span></h2>
+          <span class="card-sub">Concrete steps tailored from today's tracking</span>
+        </div>
+        <div id="rep-steps" class="step-list"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="bento">
+          <div class="card-head">
+            <h2 class="card-title">Time Wasted &amp; Idle Gaps <span class="dot-tag mono">IMPROVABLE</span></h2>
+            <span class="card-sub">Distractions &amp; &ge;5m office idle blocks</span>
+          </div>
+          <div id="rep-waste-table" style="max-height:340px;overflow:auto;"></div>
+        </div>
+        <div class="bento">
+          <div class="card-head">
+            <h2 class="card-title">Hourly Schedule Breakdown <span class="dot-tag mono">BOOT → END</span></h2>
+            <span class="card-sub">Office 9–8 highlighted</span>
+          </div>
+          <div id="rep-hour-table" style="max-height:340px;overflow:auto;"></div>
+        </div>
+      </div>
     </div>
 
-    <!-- MEETINGS & REMINDERS (Teams/Calendar + Week & Month View + 15m/5m Alerts) -->
-    <div id="tab-meetings" class="tab-pane">
-      <div class="bento">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">Teams &amp; Calendar Reminders <span class="dot-tag mono">15M + 5M ALERTS</span></h2>
-            <div class="card-sub">Auto-alerts 15 min &amp; 5 min before meetings + unchecked Microsoft Teams / Slack / Outlook messages</div>
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <div class="nav-rail">
-              <button class="tab-btn active" id="mtWeekBtn" onclick="setMtView('week')">Week</button>
-              <button class="tab-btn" id="mtMonthBtn" onclick="setMtView('month')">Month</button>
-            </div>
-            <button class="ctl primary" id="syncCalBtn">Sync Outlook / ICS</button>
+    <!-- NOTEBOOK (Google Keep-style Direct Enter-to-Save + 3-Col Grid + Preview Modal) -->
+    <div id="tab-notebook" class="tab-pane">
+      <div class="keep-wrap">
+        <div class="keep-composer">
+          <textarea id="keepInput" rows="2" placeholder="Take a note..."></textarea>
+          <div class="keep-hint">
+            <span>Press <b>Enter</b> to save instantly · <b>Shift + Enter</b> for new line</span>
+            <span id="keepSaveState" style="color:var(--ok);"></span>
           </div>
         </div>
-        <div id="unreadList" style="margin-bottom:12px;"></div>
-        <div id="mtCalendarArea"></div>
       </div>
-
-      <div class="bento">
-        <div class="card-head">
-          <h2 class="card-title">Add Recurring Weekly / Monthly Meeting <span class="dot-tag mono">SCHEDULE</span></h2>
-          <span class="card-sub" id="mtSyncMsg"></span>
-        </div>
-        <div class="form-grid">
-          <div class="field"><label>Meeting Title</label><input type="text" id="mtTitle" placeholder="e.g. Sprint Standup" /></div>
-          <div class="field"><label>Time (HH:MM)</label><input type="time" id="mtTime" value="10:30" /></div>
-          <div class="field"><label>Repeat</label>
-            <select id="mtRec">
-              <option value="weekly">Every Week</option>
-              <option value="monthly">Every Month</option>
-              <option value="daily">Every Day</option>
-              <option value="once">One Time</option>
-            </select>
-          </div>
-          <div class="field"><label>Date (for day/week/month)</label><input type="date" id="mtDate" /></div>
-          <div class="field"><label>App</label><select id="mtApp"><option>Microsoft Teams</option><option>Google Meet</option><option>Zoom</option><option>Slack</option></select></div>
-        </div>
-        <button class="ctl primary" id="addMeetingBtn" style="margin-top:12px;">+ Add to Schedule (15m &amp; 5m Alerts)</button>
-        <div id="meetingList" style="margin-top:12px;"></div>
-      </div>
+      <div id="notesGrid" class="notes-grid-3"></div>
     </div>
 
     <!-- SETTINGS -->
@@ -558,7 +585,6 @@
         <div class="form-grid">
           <div class="field"><label>Daily Goal (hours)</label><input type="number" id="cfgGoal" step="0.5" min="0.5" max="24" /></div>
           <div class="field"><label>Idle Timeout (sec)</label><input type="number" id="cfgIdle" step="30" min="30" max="3600" /></div>
-          <div class="field"><label>Unread Msg Alert After (min)</label><input type="number" id="cfgUnread" min="1" max="120" /></div>
           <div class="field">
             <label>Anime / Brand Theme</label>
             <select id="cfgTheme">
@@ -568,13 +594,10 @@
               <option value="github-green">Emerald Classic</option>
             </select>
           </div>
-          <div class="field" style="grid-column:span 2;"><label>Teams / Outlook Calendar .ICS Feed URL (optional, auto-imports all meetings)</label><input type="text" id="cfgIcs" placeholder="https://outlook.office365.com/owa/calendar/.../calendar.ics" /></div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;font-size:12.5px;">
           <label><input type="checkbox" id="cfgClicks" /> Count clicks</label>
           <label><input type="checkbox" id="cfgKeys" /> Count keystrokes</label>
-          <label><input type="checkbox" id="cfgMtRem" /> 15m &amp; 5m meeting reminders</label>
-          <label><input type="checkbox" id="cfgUnreadRem" /> Unread Teams/Slack alerts</label>
           <label><input type="checkbox" id="cfgAutoUpd" /> Auto-check updates</label>
           <label><input type="checkbox" id="cfgAutostart" /> Start with Windows</label>
         </div>
@@ -599,26 +622,21 @@
     </div>
   </div>
 
-  <!-- Note Modal -->
+  <!-- Google Keep-style Note Preview / Edit Modal -->
   <div id="noteModal" class="modal-backdrop">
     <div class="modal-box">
-      <div class="card-head">
-        <h2 class="card-title" id="modalHeading">Edit Note</h2>
+      <div class="card-head" style="margin-bottom:8px;">
+        <span class="card-sub mono" id="mMetaTime">NOTE PREVIEW</span>
         <button class="ctl" onclick="closeNoteModal()">×</button>
       </div>
-      <div class="form-grid" style="margin-bottom:10px;">
-        <div class="field"><label>Title</label><input type="text" id="mTitle" placeholder="Note title..." /></div>
-        <div class="field"><label>Tag</label><input type="text" id="mTag" placeholder="Work / Ideas / Bugs" /></div>
-      </div>
-      <div class="field" style="margin-bottom:12px;">
-        <label>Note Content</label>
-        <textarea id="mContent" placeholder="Write your note..."></textarea>
+      <div class="field" style="margin-bottom:14px;">
+        <textarea id="mContent" rows="8" placeholder="Write your note..." style="font-size:14px;line-height:1.55;min-height:190px;"></textarea>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <label style="font-size:12.5px;"><input type="checkbox" id="mPinned" /> Pin to top</label>
+        <span class="card-sub">Press <b>Enter</b> or <b>Save</b> to update</span>
         <div style="display:flex;gap:8px;">
-          <button class="ctl danger" id="mDeleteBtn" style="display:none;">Delete</button>
-          <button class="ctl primary" id="mSaveBtn">Save Note</button>
+          <button class="ctl danger" id="mDeleteBtn">Delete</button>
+          <button class="ctl primary" id="mSaveBtn">Save</button>
         </div>
       </div>
     </div>
@@ -639,7 +657,7 @@
     const DAYS_SHORT = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
     let DATA = null, dayMap = new Map(), allDates = [], allMonths = [];
-    let activeTab = "home", selectedDay = "", selectedMonth = "", appFilter = "", mtView = "week", settingsLoaded = false, editNoteId = "";
+    let activeTab = "home", selectedDay = "", selectedMonth = "", appFilter = "", settingsLoaded = false, editNoteId = "";
     let quoteIdx = 0;
     const KPI_CHARS = [
       { img: "/assets/char-luffy.jpg", name: "Luffy · One Piece" },
@@ -933,14 +951,6 @@
       document.getElementById("home-cal").innerHTML = html;
     }
 
-    function meetingAppliesOnDate(m, dObj) {
-      const rec = (m.recurrence || "once").toLowerCase();
-      if (rec === "daily") return true;
-      if (rec === "weekly") return dObj.getDay() === Number(m.dayOfWeek);
-      if (rec === "monthly") return dObj.getDate() === Number(m.dayOfMonth);
-      return m.date === fmtYMD(dObj);
-    }
-
     function renderHome() {
       const today = dayMap.get(DATA.todayStr);
       const todaySec = today ? today.activeSeconds : 0;
@@ -1027,106 +1037,104 @@
         '</tbody></table>';
     }
 
-    function renderNotebook() {
-      const searchEl = document.getElementById("nbSearch");
-      const clearEl = document.getElementById("nbClearBtn");
-      const rawQ = (searchEl.value || "").trim();
-      const q = rawQ.toLowerCase();
-      if (clearEl) clearEl.style.display = rawQ ? "inline-block" : "none";
-
-      const allNotes = (DATA && DATA.notesList ? DATA.notesList : []);
-      const notes = allNotes
-        .filter(n => !q || (n.title || "").toLowerCase().includes(q) || (n.content || "").toLowerCase().includes(q) || (n.tag || "").toLowerCase().includes(q))
-        .slice()
-        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updatedAt || "").localeCompare(a.updatedAt || ""));
-
-      const emptyMsg = q
-        ? '<div class="bento" style="grid-column:1/-1;text-align:center;color:var(--muted);">No notes match "<b>' + esc(rawQ) + '</b>" (' + allNotes.length + ' saved notes total). <button class="ctl" style="margin-left:8px;" onclick="clearNbSearch()">Show All Notes</button></div>'
-        : '<div class="bento" style="grid-column:1/-1;text-align:center;color:var(--muted);">No notes yet — click <b>+ New Note</b> to create one!</div>';
-
-      document.getElementById("notesGrid").innerHTML = notes.map(n =>
-        '<div class="bento note-card" onclick="openNoteModal(\'' + n.id + '\')">' +
-          '<div>' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
-              '<h3 class="note-title">' + (n.pinned ? '📌 ' : '') + esc(n.title) + '</h3>' +
-              '<span class="badge-cat">' + esc(n.tag || "Note") + '</span>' +
-            '</div>' +
-            '<div class="note-body">' + esc(n.content || "Empty note...") + '</div>' +
-          '</div>' +
-          '<div class="note-foot"><span>' + esc(n.updatedAt || n.createdAt || "") + '</span><span>Open →</span></div>' +
-        '</div>'
-      ).join("") || emptyMsg;
+    function noteDisplayText(n) {
+      const t = (n && n.title ? n.title.trim() : "");
+      const c = (n && n.content ? n.content.trim() : "");
+      if (t && c && t !== "Untitled Note") return t + "\n" + c;
+      return c || (t !== "Untitled Note" ? t : "");
     }
 
-    window.clearNbSearch = function () {
-      document.getElementById("nbSearch").value = "";
-      renderNotebook();
+    function renderNotebook() {
+      const notes = (DATA && DATA.notesList ? DATA.notesList : [])
+        .slice()
+        .sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+
+      document.getElementById("notesGrid").innerHTML = notes.map(n => {
+        const txt = noteDisplayText(n);
+        const isLong = txt.length > 170 || txt.split("\n").length > 5;
+        return '<div class="bento note-card" onclick="openNoteModal(\'' + n.id + '\')">' +
+          '<div class="note-body">' + esc(txt || "Empty note") + '</div>' +
+          '<div class="note-foot"><span>' + esc(n.updatedAt || n.createdAt || "") + (isLong ? ' · Preview ↗' : '') + '</span>' +
+          '<button class="note-del-btn" title="Delete note" onclick="event.stopPropagation();quickDeleteNote(\'' + n.id + '\')">×</button></div>' +
+        '</div>';
+      }).join("") || '<div class="bento" style="grid-column:1/-1;text-align:center;color:var(--muted);">No notes yet — type above and press <b>Enter</b> to add one!</div>';
+    }
+
+    window.quickDeleteNote = async function (id) {
+      await postJson("/api/notes/delete", { id });
+      await fetchLiveData();
     };
 
     window.openNoteModal = function (id) {
       editNoteId = id || "";
       const note = (DATA.notesList || []).find(n => n.id === id);
-      document.getElementById("modalHeading").textContent = note ? "Edit Note" : "New Note";
-      document.getElementById("mTitle").value = note ? note.title : "";
-      document.getElementById("mTag").value = note ? note.tag : "Work";
-      document.getElementById("mContent").value = note ? note.content : "";
-      document.getElementById("mPinned").checked = !!(note && note.pinned);
-      document.getElementById("mDeleteBtn").style.display = note ? "inline-block" : "none";
+      if (!note) return;
+      document.getElementById("mMetaTime").textContent = "UPDATED " + (note.updatedAt || note.createdAt || "");
+      document.getElementById("mContent").value = noteDisplayText(note);
       document.getElementById("noteModal").classList.add("open");
+      setTimeout(() => document.getElementById("mContent").focus(), 40);
     };
     window.closeNoteModal = function () { document.getElementById("noteModal").classList.remove("open"); };
 
-    window.setMtView = function (v) {
-      mtView = v;
-      document.getElementById("mtWeekBtn").classList.toggle("active", v === "week");
-      document.getElementById("mtMonthBtn").classList.toggle("active", v === "month");
-      renderMeetings();
-    };
+    function renderDailyReport() {
+      const s = dayMap.get(selectedDay);
+      const idx = allDates.indexOf(selectedDay);
+      document.getElementById("repPrevBtn").disabled = idx <= 0;
+      document.getElementById("repNextBtn").disabled = idx < 0 || idx >= allDates.length - 1;
+      const repSel = document.getElementById("repDaySelect");
+      if (repSel) repSel.value = selectedDay;
+      const htmlBtn = document.getElementById("repHtmlBtn");
+      if (htmlBtn && selectedDay) htmlBtn.href = "/api/report.html?date=" + encodeURIComponent(selectedDay);
 
-    function renderMeetings() {
-      const alerts = DATA.unreadAlerts || [];
-      document.getElementById("unreadList").innerHTML = alerts.map(a =>
-        '<div class="row-item" style="border-color:rgba(251,191,36,0.5);"><span>🔔 <b>' + esc(a.app) + '</b> · ' + a.count + ' unchecked messages</span><span class="mono">' + fmtTime(a.firstDetected) + '</span></div>'
-      ).join("");
-
-      const meetings = DATA.meetings || [];
-      const todayD = parseYMD(DATA.todayStr);
-      const area = document.getElementById("mtCalendarArea");
-
-      if (mtView === "week") {
-        const mon = new Date(todayD);
-        mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
-        let cols = [];
-        for (let i = 0; i < 7; i++) {
-          const d = new Date(mon); d.setDate(d.getDate() + i);
-          const ymd = fmtYMD(d);
-          const dayMts = meetings.filter(m => meetingAppliesOnDate(m, d)).sort((a, b) => a.time.localeCompare(b.time));
-          cols.push(
-            '<div class="week-col ' + (ymd === DATA.todayStr ? 'today' : '') + '">' +
-              '<div style="font-size:11.5px;font-weight:700;display:flex;justify-content:space-between;"><span>' + DAYS_SHORT[d.getDay()] + '</span><span class="mono">' + pad2(d.getDate()) + '</span></div>' +
-              (dayMts.map(m => '<div class="mt-chip"><b>' + esc(m.time) + '</b> ' + esc(m.title) + '<div style="font-size:10px;color:var(--muted);">' + esc(m.app) + ' · ' + esc(m.recurrence) + '</div></div>').join("") || '<div style="font-size:11px;color:var(--muted);margin-top:12px;">No meetings</div>') +
-            '</div>'
-          );
-        }
-        area.innerHTML = '<div class="week-grid">' + cols.join("") + '</div>';
-      } else {
-        const y = todayD.getFullYear(), m = todayD.getMonth() + 1;
-        const daysInMonth = new Date(y, m, 0).getDate();
-        const offset = (new Date(y, m - 1, 1).getDay() + 6) % 7;
-        let html = '<div class="cal-grid">' + ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d => '<div class="cal-hdr">' + d + '</div>').join("");
-        for (let i = 0; i < offset; i++) html += '<div></div>';
-        for (let day = 1; day <= daysInMonth; day++) {
-          const d = new Date(y, m - 1, day);
-          const dayMts = meetings.filter(mt => meetingAppliesOnDate(mt, d));
-          const cls = dayMts.length > 0 ? "l2" : "l0";
-          html += '<div class="cal-tile ' + cls + '" data-tip="' + esc(dayMts.map(x => x.time + " " + x.title).join("<br>") || "No meetings") + '"><div class="cal-top"><span>' + day + '</span><span>' + (dayMts.length > 0 ? "📅" : "") + '</span></div><div class="cal-hrs">' + (dayMts.length > 0 ? dayMts.length + " mtg" : "—") + '</div><div class="cal-extra">' + (dayMts[0] ? esc(dayMts[0].time + " " + dayMts[0].title.slice(0, 12)) : "") + '</div></div>';
-        }
-        area.innerHTML = html + '</div>';
+      if (!s || !s.report) {
+        document.getElementById("rep-kpis").innerHTML = "";
+        document.getElementById("rep-steps").innerHTML = '<div class="card-sub">No activity data recorded for this day yet.</div>';
+        document.getElementById("rep-waste-table").innerHTML = "";
+        document.getElementById("rep-hour-table").innerHTML = "";
+        return;
       }
 
-      document.getElementById("meetingList").innerHTML = meetings.map(m =>
-        '<div class="row-item"><span>📅 <b>' + esc(m.time) + '</b> · ' + esc(m.title) + ' <span class="badge-cat">' + esc(m.recurrence) + '</span> <span class="badge-cat">' + esc(m.app) + '</span> <span class="badge-cat">' + esc(m.source || "manual") + '</span></span><button class="ctl danger" style="padding:2px 8px;" onclick="delMeeting(\'' + m.id + '\')">×</button></div>'
-      ).join("") || '<div class="card-sub">No meetings scheduled or synced yet.</div>';
+      const r = s.report;
+      document.getElementById("repSubLine").textContent =
+        "Date: " + selectedDay + " · Boot " + (r.bootLabel || "--:--") + " → End " + (r.endLabel || "--:--") +
+        " · Office Switches: " + (r.officeSwitches || 0) + " · Outside Switches: " + (r.outsideSwitches || 0);
+
+      const repCards = [
+        { tag: "SCORE // OFFICE 9–8", val: (r.focusScore || 0) + "%", cls: "accent", subL: "Core 10–7 Active", subR: fmtDur(r.coreOfficeActiveSec || 0), ch: KPI_CHARS[0], progress: r.focusScore || 0 },
+        { tag: "OFFICE PRODUCTIVE", val: fmtDur(r.officeProductiveSec || 0), cls: "", subL: "Total 9–8 Active", subR: fmtDur(r.officeActiveSec || 0), ch: KPI_CHARS[1] },
+        { tag: "TIME WASTED (9–8)", val: fmtDur(r.officeTotalWastedSec || 0), cls: (r.officeTotalWastedSec || 0) > 600 ? "gold" : "", subL: "Distractions " + fmtDur(r.officeWasteSec || 0), subR: "Idle " + fmtDur(r.officeIdleSec || 0), ch: KPI_CHARS[2] },
+        { tag: "OUTSIDE OFFICE (<9 & 8+)", val: fmtDur(r.outsideActiveSec || 0), cls: "", subL: "Before 9am " + fmtDur(r.preOfficeActiveSec || 0), subR: "After 8pm " + fmtDur(r.postOfficeActiveSec || 0), ch: KPI_CHARS[3] }
+      ];
+      document.getElementById("rep-kpis").innerHTML = repCards.map(c =>
+        '<div class="bento kpi-card">' +
+          '<div class="kpi-head">' +
+            '<div class="kpi-char"><img src="' + c.ch.img + '" alt="' + esc(c.ch.name) + '" /></div>' +
+            '<div><div class="kpi-tag mono">' + c.tag + '</div><div class="kpi-char-name">' + esc(c.ch.name) + '</div></div>' +
+          '</div>' +
+          '<div class="kpi-val ' + c.cls + '">' + esc(c.val) + '</div>' +
+          '<div class="kpi-sub"><span>' + esc(c.subL) + '</span><span>' + esc(c.subR) + '</span></div>' +
+          (typeof c.progress === "number" ? '<div class="prog-track"><div class="prog-fill" style="width:' + Math.min(100, Math.max(0, c.progress)).toFixed(1) + '%"></div></div>' : '') +
+        '</div>'
+      ).join("");
+
+      const steps = r.improvements || [];
+      document.getElementById("rep-steps").innerHTML = steps.map((st, i) =>
+        '<div class="step-card">' +
+          '<div class="step-top"><span class="step-num">STEP ' + (i + 1) + ' · ' + esc(st.tag) + '</span><span class="step-impact">' + esc(st.impact) + '</span></div>' +
+          '<div class="step-title">' + esc(st.title) + '</div>' +
+          '<div class="step-detail">' + esc(st.detail) + '</div>' +
+        '</div>'
+      ).join("") || '<div class="card-sub">Keep going — looking sharp!</div>';
+
+      const wItems = r.wasteItems || [];
+      document.getElementById("rep-waste-table").innerHTML = '<table><thead><tr><th>Window</th><th>Time</th><th>App / Activity</th><th>Reason</th><th class="num">Wasted</th></tr></thead><tbody>' +
+        (wItems.map(w => '<tr><td><span class="badge-cat">' + esc(w.window) + '</span></td><td class="mono">' + esc(w.range) + '</td><td><b>' + esc(w.app) + '</b><div style="font-size:11px;color:var(--muted);">' + esc((w.detail || "").slice(0, 52)) + '</div></td><td>' + esc(w.reason) + '</td><td class="num">' + fmtDur(w.seconds) + '</td></tr>').join("") || '<tr><td colspan="5">Zero time-waste or >=5m idle gaps detected!</td></tr>') +
+        '</tbody></table>';
+
+      const hRows = r.hourlyBreakdown || [];
+      document.getElementById("rep-hour-table").innerHTML = '<table><thead><tr><th>Hour</th><th>Schedule Slot</th><th class="num">Active</th><th class="num">Idle</th><th class="num">Switches</th></tr></thead><tbody>' +
+        (hRows.map(h => '<tr class="' + (h.inOffice ? 'row-office' : '') + '"><td class="mono"><b>' + esc(h.label) + '</b></td><td>' + esc(h.slot) + '</td><td class="num">' + fmtDur(h.activeSeconds) + '</td><td class="num">' + fmtDur(h.idleSeconds) + '</td><td class="num">' + h.switches + '</td></tr>').join("") || '<tr><td colspan="5">No hourly logs</td></tr>') +
+        '</tbody></table>';
     }
 
     function populateSettingsForm() {
@@ -1140,7 +1148,7 @@
         stEl.style.color = "var(--gold)";
         instBtn.style.display = "inline-block";
       } else if (upd.checkedAt) {
-        stEl.textContent = "Up to date (v" + (DATA.appVersion || "1.5.0") + ") · Checked " + upd.checkedAt;
+        stEl.textContent = "Up to date (v" + (DATA.appVersion || "1.8.0") + ") · Checked " + upd.checkedAt;
         stEl.style.color = "var(--muted)";
         instBtn.style.display = "none";
       }
@@ -1148,21 +1156,17 @@
       settingsLoaded = true;
       document.getElementById("cfgGoal").value = DATA.config.dailyGoalHours;
       document.getElementById("cfgIdle").value = DATA.config.idleThresholdSeconds;
-      document.getElementById("cfgUnread").value = DATA.config.unreadAlertMinutes || 5;
       document.getElementById("cfgTheme").value = DATA.config.heatmapTheme || "anime-gear5";
-      document.getElementById("cfgIcs").value = DATA.config.icsCalendarUrl || "";
       document.getElementById("cfgClicks").checked = !!DATA.config.trackClicks;
       document.getElementById("cfgKeys").checked = !!DATA.config.trackKeyCount;
-      document.getElementById("cfgMtRem").checked = DATA.config.enableMeetingReminders !== false;
-      document.getElementById("cfgUnreadRem").checked = DATA.config.enableUnreadAlerts !== false;
       document.getElementById("cfgAutoUpd").checked = DATA.config.autoCheckUpdates !== false;
       document.getElementById("cfgAutostart").checked = !!DATA.config.startWithWindows;
     }
 
     function renderActiveTab() {
       if (activeTab === "home") renderHome();
+      if (activeTab === "report") renderDailyReport();
       if (activeTab === "notebook") renderNotebook();
-      if (activeTab === "meetings") renderMeetings();
       if (activeTab === "settings") populateSettingsForm();
     }
 
@@ -1174,11 +1178,13 @@
     }
 
     function populateSelectors() {
-      const sel = document.getElementById("daySelect");
-      sel.innerHTML = "";
-      allDates.slice().reverse().forEach(d => { const o = document.createElement("option"); o.value = d; o.textContent = d; sel.appendChild(o); });
-      if (!dayMap.has(selectedDay) && allDates.length) selectedDay = allDates[allDates.length - 1];
-      sel.value = selectedDay;
+      [document.getElementById("daySelect"), document.getElementById("repDaySelect")].forEach(sel => {
+        if (!sel) return;
+        sel.innerHTML = "";
+        allDates.slice().reverse().forEach(d => { const o = document.createElement("option"); o.value = d; o.textContent = d; sel.appendChild(o); });
+        if (!dayMap.has(selectedDay) && allDates.length) selectedDay = allDates[allDates.length - 1];
+        sel.value = selectedDay;
+      });
 
       const mSel = document.getElementById("monthSelect");
       mSel.innerHTML = "";
@@ -1196,7 +1202,6 @@
         allMonths = Array.from(new Set([DATA.todayStr.slice(0, 7), ...allDates.map(d => d.slice(0, 7))])).sort().reverse();
         if (!selectedDay) selectedDay = allDates.includes(DATA.todayStr) ? DATA.todayStr : (allDates[allDates.length - 1] || DATA.todayStr);
         if (!selectedMonth) selectedMonth = allMonths[0];
-        if (!document.getElementById("mtDate").value) document.getElementById("mtDate").value = DATA.todayStr;
         applyTheme(DATA.heatmapTheme);
 
         const badge = document.getElementById("liveBadge");
@@ -1215,46 +1220,61 @@
       } catch (err) { console.error(err); }
     }
 
-    window.delMeeting = async id => { await postJson("/api/meetings/delete", { id }); fetchLiveData(); };
     document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
     document.getElementById("modeToggle").addEventListener("click", () => document.body.classList.toggle("light"));
     document.getElementById("refreshBtn").addEventListener("click", fetchLiveData);
     document.getElementById("pauseBtn").addEventListener("click", async () => { await postJson("/api/pause"); fetchLiveData(); });
-    document.getElementById("daySelect").addEventListener("change", e => { selectedDay = e.target.value; renderHome(); });
-    document.getElementById("prevDayBtn").addEventListener("click", () => { const i = allDates.indexOf(selectedDay); if (i > 0) { selectedDay = allDates[i - 1]; renderHome(); } });
-    document.getElementById("nextDayBtn").addEventListener("click", () => { const i = allDates.indexOf(selectedDay); if (i >= 0 && i < allDates.length - 1) { selectedDay = allDates[i + 1]; renderHome(); } });
+    document.getElementById("daySelect").addEventListener("change", e => { selectedDay = e.target.value; renderActiveTab(); });
+    document.getElementById("prevDayBtn").addEventListener("click", () => { const i = allDates.indexOf(selectedDay); if (i > 0) { selectedDay = allDates[i - 1]; renderActiveTab(); } });
+    document.getElementById("nextDayBtn").addEventListener("click", () => { const i = allDates.indexOf(selectedDay); if (i >= 0 && i < allDates.length - 1) { selectedDay = allDates[i + 1]; renderActiveTab(); } });
+    document.getElementById("repDaySelect").addEventListener("change", e => { selectedDay = e.target.value; renderDailyReport(); });
+    document.getElementById("repPrevBtn").addEventListener("click", () => { const i = allDates.indexOf(selectedDay); if (i > 0) { selectedDay = allDates[i - 1]; renderDailyReport(); } });
+    document.getElementById("repNextBtn").addEventListener("click", () => { const i = allDates.indexOf(selectedDay); if (i >= 0 && i < allDates.length - 1) { selectedDay = allDates[i + 1]; renderDailyReport(); } });
     document.getElementById("monthSelect").addEventListener("change", e => { selectedMonth = e.target.value; renderCalendar(selectedMonth); });
     document.getElementById("tabSearch").addEventListener("input", renderDayTables);
     document.getElementById("appFilterChip").addEventListener("click", () => { appFilter = ""; renderDayTables(); });
-    document.getElementById("nbSearch").addEventListener("input", renderNotebook);
-    document.getElementById("nbClearBtn").addEventListener("click", clearNbSearch);
-    document.getElementById("newNoteBtn").addEventListener("click", () => openNoteModal(""));
     document.getElementById("noteModal").addEventListener("click", e => { if (e.target.id === "noteModal") closeNoteModal(); });
+
+    const keepInputEl = document.getElementById("keepInput");
+    keepInputEl.addEventListener("input", () => {
+      keepInputEl.style.height = "auto";
+      keepInputEl.style.height = Math.min(200, Math.max(44, keepInputEl.scrollHeight)) + "px";
+    });
+    keepInputEl.addEventListener("keydown", async e => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        const txt = keepInputEl.value.trim();
+        if (!txt) return;
+        keepInputEl.value = "";
+        keepInputEl.style.height = "44px";
+        document.getElementById("keepSaveState").textContent = "Saving...";
+        const saved = await postJson("/api/notes/save", { id: "", content: txt });
+        document.getElementById("keepSaveState").textContent = saved && saved.id ? "Saved" : "";
+        setTimeout(() => { document.getElementById("keepSaveState").textContent = ""; }, 1800);
+        await fetchLiveData();
+      }
+    });
 
     async function saveActiveNote() {
       const btn = document.getElementById("mSaveBtn");
       btn.disabled = true;
       btn.textContent = "Saving...";
       try {
-        const saved = await postJson("/api/notes/save", {
+        await postJson("/api/notes/save", {
           id: editNoteId,
-          title: document.getElementById("mTitle").value,
-          tag: document.getElementById("mTag").value,
-          content: document.getElementById("mContent").value,
-          pinned: document.getElementById("mPinned").checked
+          content: document.getElementById("mContent").value
         });
-        if (saved && saved.id) {
-          document.getElementById("nbSearch").value = "";
-        }
         closeNoteModal();
         await fetchLiveData();
       } finally {
         btn.disabled = false;
-        btn.textContent = "Save Note";
+        btn.textContent = "Save";
       }
     }
     document.getElementById("mSaveBtn").addEventListener("click", saveActiveNote);
-    document.getElementById("mContent").addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") saveActiveNote(); });
+    document.getElementById("mContent").addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveActiveNote(); }
+    });
     document.getElementById("mDeleteBtn").addEventListener("click", async () => {
       if (!editNoteId) return;
       await postJson("/api/notes/delete", { id: editNoteId });
@@ -1262,38 +1282,13 @@
       fetchLiveData();
     });
 
-    document.getElementById("addMeetingBtn").addEventListener("click", async () => {
-      const dStr = document.getElementById("mtDate").value || DATA.todayStr;
-      const dt = parseYMD(dStr);
-      await postJson("/api/meetings", {
-        date: dStr,
-        time: document.getElementById("mtTime").value,
-        title: document.getElementById("mtTitle").value,
-        app: document.getElementById("mtApp").value,
-        recurrence: document.getElementById("mtRec").value,
-        dayOfWeek: dt.getDay(),
-        dayOfMonth: dt.getDate()
-      });
-      document.getElementById("mtTitle").value = "";
-      fetchLiveData();
-    });
-    document.getElementById("syncCalBtn").addEventListener("click", async () => {
-      const r = await postJson("/api/meetings/sync");
-      document.getElementById("mtSyncMsg").textContent = "Synced " + (r.synced || 0) + " calendar events";
-      fetchLiveData();
-    });
-
     document.getElementById("saveCfgBtn").addEventListener("click", async () => {
       await postJson("/api/config", {
-        dailyGoalHours: Number(document.getElementById("cfgGoal").value) || 4,
+        dailyGoalHours: Number(document.getElementById("cfgGoal").value) || 8,
         idleThresholdSeconds: Number(document.getElementById("cfgIdle").value) || 180,
-        unreadAlertMinutes: Number(document.getElementById("cfgUnread").value) || 5,
         heatmapTheme: document.getElementById("cfgTheme").value,
-        icsCalendarUrl: document.getElementById("cfgIcs").value.trim(),
         trackClicks: document.getElementById("cfgClicks").checked,
         trackKeyCount: document.getElementById("cfgKeys").checked,
-        enableMeetingReminders: document.getElementById("cfgMtRem").checked,
-        enableUnreadAlerts: document.getElementById("cfgUnreadRem").checked,
         autoCheckUpdates: document.getElementById("cfgAutoUpd").checked,
         startWithWindows: document.getElementById("cfgAutostart").checked
       });
@@ -1317,6 +1312,8 @@
     document.getElementById("instUpdBtn").addEventListener("click", runUpdateInstall);
     document.getElementById("chibiDock").addEventListener("click", nextQuoteDock);
 
+    const _uTab = new URLSearchParams(window.location.search).get("tab");
+    if (_uTab && document.querySelector('.tab-btn[data-tab="' + _uTab + '"]')) switchTab(_uTab);
     renderQuoteDock();
     setInterval(nextQuoteDock, 16000);
     fetchLiveData();

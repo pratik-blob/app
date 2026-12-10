@@ -48,7 +48,7 @@ namespace WorklogDesktop
             };
             _tray.DoubleClick += delegate { OpenDashboardWindow(); };
 
-            _engine.ReminderTriggered += delegate(string title, string body)
+            _engine.NotificationRequested += delegate(string title, string body)
             {
                 try
                 {
